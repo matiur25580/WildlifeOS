@@ -1,31 +1,28 @@
 # Roadmap
 
 ## M1 — Enterprise foundation
+- [x] TypeScript npm-workspaces monorepo, React/Vite client, Express API and MongoDB/Mongoose boundary
+- [x] Zod environment validation, security middleware, CI, tests, containers and architecture docs
 
-- [x] TypeScript npm-workspaces monorepo
-- [x] React/Vite web application shell
-- [x] Express API with versioned health endpoint
-- [x] Zod environment validation and Mongoose connection boundary
-- [x] Security middleware and centralized errors
-- [x] Automated CI, tests, container definitions, and architecture documentation
+## M2 — Identity and protected-area registry
+- [x] Organization registration, owner membership, scrypt password hashing and short-lived signed access tokens
+- [x] Hashed rotating refresh sessions, revocation, active account/organization/membership checks
+- [x] Role-based protected-area CRUD, tenant-scoped unique codes, search, pagination and audit events
+- [x] Responsive React identity and protected-area workspace
 
-## M2 — Identity and initial conservation registry
+## M3 — Biodiversity and habitat intelligence
+- [x] Tenant-scoped species catalogue with taxonomy, conservation status, population trend and native range
+- [x] Habitat/ecosystem registry linked only to protected areas in the same organization
+- [x] Wildlife observation intake with species/habitat/area references, validated coordinates, timestamps, confidence, provenance and evidence-reference metadata
+- [x] Compound tenant indexes, pagination, validation, RBAC and audit events
+- [x] No direct file upload or client-controlled tenant authority
 
-- [x] Organization registration and owner membership
-- [x] Salted scrypt password hashing
-- [x] Short-lived HMAC-signed access tokens
-- [x] Hashed opaque refresh sessions with rotation, revocation, and HttpOnly cookie delivery
-- [x] Active account, organization, and membership checks on authenticated requests
-- [x] Role-based permissions for protected-area operations
-- [x] Tenant-scoped protected-area registry, compound unique code index, search, filtering, and pagination
-- [x] Organization-scoped audit events
-- [x] React identity and protected-area management workspace
-- [x] Security primitive tests and M2 documentation
+## M4 — Ranger field operations and incident intelligence
+- [x] Planned patrols with protected-area scope, scheduling, lead and checkpoint coordinate schema
+- [x] Allow-listed patrol lifecycle transitions with start/completion timestamps
+- [x] Environmental and wildlife incident intake with severity, category, optional patrol link and location
+- [x] Conservation summary counts for species, habitats, observations, active patrols and open/critical incidents
+- [x] Role permissions and automated authorization tests
 
-## M3 — Conservation intelligence
-
-Planned: species catalogue and taxonomy references, habitat/ecosystem registry, observation intake with evidence metadata, validated geospatial boundaries, and field-data provenance. Domain data contracts and privacy controls must be established before implementation.
-
-## Later milestones
-
-Ranger operations, patrol planning, conservation projects, environmental incidents, geospatial analysis, analytics, partner collaboration, and external biodiversity data integrations. Integrations and analytics will be described as available only after their contracts and tests exist.
+## Future milestones
+Geospatial boundary drawing and map layers, ranger assignment administration, offline-first field sync, partner data exchange, population estimation, trend models, alert workflows, immutable audit retention, and external biodiversity integrations. These are not represented as implemented.

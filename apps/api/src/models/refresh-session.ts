@@ -1,4 +1,4 @@
-import { Schema, model, models } from "mongoose";
+import mongoose, { Schema, model } from "mongoose";
 
 const refreshSessionSchema = new Schema({
   userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
@@ -9,4 +9,4 @@ const refreshSessionSchema = new Schema({
   revokedAt: { type: Date, default: null }
 }, { timestamps: true });
 
-export const RefreshSession = models.RefreshSession ?? model("RefreshSession", refreshSessionSchema);
+export const RefreshSession = mongoose.models.RefreshSession ?? model("RefreshSession", refreshSessionSchema);

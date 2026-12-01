@@ -1,4 +1,4 @@
-import { Schema, model, models } from "mongoose";
+import mongoose, { Schema, model } from "mongoose";
 
 const userSchema = new Schema({
   name: { type: String, required: true, trim: true, maxlength: 120 },
@@ -7,4 +7,4 @@ const userSchema = new Schema({
   status: { type: String, enum: ["active", "disabled"], default: "active", index: true }
 }, { timestamps: true });
 
-export const User = models.User ?? model("User", userSchema);
+export const User = mongoose.models.User ?? model("User", userSchema);

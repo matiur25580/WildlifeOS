@@ -1,4 +1,4 @@
-import { Schema, model, models } from "mongoose";
+import mongoose, { Schema, model } from "mongoose";
 
 const auditEventSchema = new Schema({
   organizationId: { type: Schema.Types.ObjectId, ref: "Organization", required: true, index: true },
@@ -11,4 +11,4 @@ const auditEventSchema = new Schema({
 }, { versionKey: false, timestamps: false });
 auditEventSchema.index({ organizationId: 1, occurredAt: -1 });
 
-export const AuditEvent = models.AuditEvent ?? model("AuditEvent", auditEventSchema);
+export const AuditEvent = mongoose.models.AuditEvent ?? model("AuditEvent", auditEventSchema);

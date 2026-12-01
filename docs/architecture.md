@@ -1,35 +1,26 @@
 # Architecture
 
-WildlifeOS is an npm-workspaces monorepo with a React web client and an Express API.
+WildlifeOS is a TypeScript npm-workspaces monorepo with a React/Vite client and Express API backed by MongoDB/Mongoose.
 
 ## Trust boundaries
+- The browser communicates only with the API; it never connects directly to MongoDB.
+- The API verifies bearer tokens and reloads user, organization and active membership on authenticated requests.
+- Tenant identity is derived from signed claims and validated membership; client-supplied organization IDs are never trusted.
+- Every conservation query and mutation scopes records to the authenticated organization.
+- Passwords use salted scrypt; short-lived access tokens use HMAC-SHA256; refresh tokens are opaque, hashed at rest and rotated/revoked.
+- Mutations append organization-scoped audit events.
 
-- The browser communicates with the API; it never connects directly to MongoDB.
-- The API validates bearer access tokens and reloads the user, organization, and membership on each authenticated request.
-- The active organization is derived from signed token claims and verified membership. Client-provided organization identifiers are not accepted as tenant authority.
-- Registry queries and mutations always include the authenticated organization ID.
-- Password hashes use Node.js scrypt with a unique random salt.
-- Access tokens are HMAC-SHA256 signed and expire after 15 minutes.
-- Refresh tokens are opaque random values. Only HMAC hashes are stored in MongoDB; browser delivery uses an HttpOnly, SameSite cookie with a seven-day expiry. Rotation revokes the prior token before issuing a replacement.
-- Production startup rejects the development token-secret defaults.
+## Domain model
+- Organization, User, Membership and RefreshSession provide identity and tenant boundaries.
+- ProtectedArea is the root geography reference with organization-scoped unique codes.
+- WildlifeSpecies stores scientific/common names, taxonomy, conservation status, trend and native range.
+- WildlifeHabitat stores ecosystem type, condition, area and an optional same-tenant protected-area reference.
+- WildlifeObservation references a same-tenant species and optional habitat/protected area; stores observation time, count, confidence, coordinates, provenance and safe evidence references.
+- WildlifePatrol records area, lead, schedule, checkpoint coordinates and a constrained lifecycle.
+- WildlifeIncident records category, severity, description, occurrence time, optional coordinates and optional same-tenant patrol.
 
-## Identity model
+## Security and integrity
+Species scientific names, habitat codes, patrol references and incident references use organization-scoped compound unique indexes. API inputs are validated with Zod and coordinates are bounded by latitude/longitude ranges. Evidence is represented only by metadata/reference strings; this milestone does not introduce uploads or trust arbitrary remote files. Patrol state changes are allow-listed; completed/cancelled patrols cannot be restarted. All linked records are resolved within the authenticated organization before writes.
 
-- Organization: tenant boundary and lifecycle state.
-- User: globally unique normalized email and account state.
-- Membership: user-to-organization association, role, and membership state.
-- RefreshSession: hashed token, expiry, and revocation state.
-
-Current roles: owner, admin, conservation_manager, field_officer, researcher, viewer.
-
-## Conservation registry
-
-ProtectedArea records include organization-scoped code, name, designation, country/region, optional area in hectares, establishment date, description, lifecycle status, and creator/updater references. Compound indexes enforce unique codes per organization and support tenant/status listing. Search uses a bounded, escaped regular expression across selected text fields.
-
-Archive is a status transition to inactive rather than physical deletion. Each create/update/archive operation records an organization-scoped audit event.
-
-## Operational notes and limitations
-
-The M2 bootstrap creates one organization and its owner account. Invitations and membership administration are not implemented yet. Refresh session TTL cleanup is handled by MongoDB's TTL monitor; explicit revocation is also stored. The audit collection is append-oriented through application routes, but database-level immutable retention is not configured.
-
-The current HTTP health endpoint confirms API process availability, not MongoDB readiness. Production deployment still requires TLS, backups, monitoring, secret management, recovery workflows, and environment-specific security review.
+## Operational limitations
+The current summary endpoint provides record counts, not scientific population estimates or predictive models. Checkpoint coordinates are recorded as field data; route mapping, offline sync, immutable/WORM audit storage, partner exchange, alert delivery and external biodiversity APIs remain future work. Production operation still needs TLS, backups, monitoring, secret management, retention policies and an independent security review.
