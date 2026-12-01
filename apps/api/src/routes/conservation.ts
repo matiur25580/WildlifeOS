@@ -159,7 +159,7 @@ async function list(Model: mongoose.Model<any>, request: any, response: any, ext
 async function ensureArea(org: unknown, id?: string) {
   if (!id) return null;
   const area = await mongoose.model("ProtectedArea").findOne({_id:id,organizationId:org}).select("_id").lean();
-  return area ? area._id : undefined;
+  return area ? (area as any)._id : undefined;
 }
 
 conservationRouter.get("/species", requirePermission("species:read"), asyncHandler((req,res)=>list(Species,req,res)));
@@ -205,7 +205,7 @@ conservationRouter.post("/incidents", requirePermission("incidents:create"), asy
   const parsed=incidentInput.safeParse(req.body);if(!parsed.success){res.status(400).json({error:{message:"Invalid incident report",issues:parsed.error.flatten(),status:400}});return;}
   const org=req.auth!.org;const area=await ensureArea(org,parsed.data.protectedAreaId);const patrol=parsed.data.patrolId?await Patrol.findOne({_id:parsed.data.patrolId,organizationId:org}).select("_id").lean():null;
   if(!area||(parsed.data.patrolId&&!patrol)){res.status(404).json({error:{message:"Protected area or patrol not found in this organization",status:404}});return;}
-  const item=await Incident.create({...parsed.data,occurredAt:new Date(parsed.data.occurredAt),protectedAreaId:area,patrolId:patrol?._id??null,organizationId:org,reportedBy:req.auth!.sub,createdBy:req.auth!.sub});
+  const item=await Incident.create({...parsed.data,occurredAt:new Date(parsed.data.occurredAt),protectedAreaId:area,patrolId:patrol?(patrol as any)._id??null,organizationId:org,reportedBy:req.auth!.sub,createdBy:req.auth!.sub});
   await audit(req,"incident.reported","incident",String(item._id),{reference:item.reference,severity:item.severity});res.status(201).json({data:item});
 }));
 conservationRouter.get("/summary", requirePermission("conservation:analytics"), asyncHandler(async(req,res)=>{
