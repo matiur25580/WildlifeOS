@@ -24,5 +24,15 @@
 - [x] Conservation summary counts for species, habitats, observations, active patrols and open/critical incidents
 - [x] Role permissions and automated authorization tests
 
+## M5 — Biodiversity monitoring intelligence
+- [x] Compare submitted observation record counts across rolling 30-day windows by species
+- [x] Include confidence/verification context and open/critical incident pressure by protected area
+- [x] Explicitly avoid population estimates or predictive ecological claims
+
+## M6 — Incident response management
+- [x] Controlled incident response lifecycle with active-member assignment
+- [x] Append-only response history and tenant-scoped incident audit events
+- [x] Response status updates with mandatory notes and authorization checks
+
 ## Future milestones
 Geospatial boundary drawing and map layers, ranger assignment administration, offline-first field sync, partner data exchange, population estimation, trend models, alert workflows, immutable audit retention, and external biodiversity integrations. These are not represented as implemented.

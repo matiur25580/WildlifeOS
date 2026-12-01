@@ -5,6 +5,7 @@ import { asyncHandler } from "../middleware/async-handler.js";
 import { authenticate, requirePermission } from "../middleware/authenticate.js";
 import { AuditEvent } from "../models/audit-event.js";
 import { Membership } from "../models/membership.js";
+import { canTransitionIncident, compareObservationWindows } from "../conservation-intelligence.js";
 
 const model = (name: string, schema: mongoose.Schema) =>
   (mongoose.models[name] as mongoose.Model<any> | undefined) ?? mongoose.model<any>(name, schema);
@@ -86,6 +87,8 @@ const incidentSchema = new Schema({
   coordinates: { latitude: { type: Number, min: -90, max: 90 }, longitude: { type: Number, min: -180, max: 180 } },
   status: { type: String, enum: ["reported","under_review","actioned","resolved","closed"], default: "reported" },
   resolutionNotes: { type: String, maxlength: 2000, default: "" },
+  assignedToUserId: { type: Schema.Types.ObjectId, default: null },
+  responseHistory: [{ fromStatus: String, toStatus: { type: String, required: true }, actorId: { type: Schema.Types.ObjectId, required: true }, assignedToUserId: Schema.Types.ObjectId, notes: { type: String, default: "" }, at: { type: Date, default: Date.now } }],
   reportedBy: { type: Schema.Types.ObjectId, required: true },
   createdBy: { type: Schema.Types.ObjectId, required: true }
 }, { timestamps: true });
@@ -207,6 +210,42 @@ conservationRouter.post("/incidents", requirePermission("incidents:create"), asy
   if(!area||(parsed.data.patrolId&&!patrol)){res.status(404).json({error:{message:"Protected area or patrol not found in this organization",status:404}});return;}
   const item=await Incident.create({...parsed.data,occurredAt:new Date(parsed.data.occurredAt),protectedAreaId:area,patrolId:patrol ? (patrol as any)._id : null,organizationId:org,reportedBy:req.auth!.sub,createdBy:req.auth!.sub});
   await audit(req,"incident.reported","incident",String(item._id),{reference:item.reference,severity:item.severity});res.status(201).json({data:item});
+}));
+
+conservationRouter.get("/intelligence/monitoring", requirePermission("conservation:analytics"), asyncHandler(async(req,res)=>{
+  const org=req.auth!.org;const now=new Date();const currentStart=new Date(now.getTime()-30*86400000);const previousStart=new Date(now.getTime()-60*86400000);
+  const observations=await Observation.find({organizationId:org,observedAt:{$gte:previousStart,$lt:now}}).select("speciesId observedAt count confidence status").lean();
+  const species=await Species.find({organizationId:org}).select("commonName scientificName conservationStatus populationTrend").sort({commonName:1}).lean();
+  const data=species.map((item:any)=>{
+    const records=observations.filter((o:any)=>String(o.speciesId)===String(item._id));
+    const current=records.filter((o:any)=>new Date(o.observedAt)>=currentStart);
+    const previous=records.filter((o:any)=>new Date(o.observedAt)<currentStart);
+    const trend=compareObservationWindows(current.length,previous.length);
+    return {_id:item._id,commonName:item.commonName,scientificName:item.scientificName,conservationStatus:item.conservationStatus,recordedPopulationTrend:item.populationTrend,currentWindowRecords:current.length,previousWindowRecords:previous.length,currentReportedCount:current.reduce((n:number,o:any)=>n+o.count,0),previousReportedCount:previous.reduce((n:number,o:any)=>n+o.count,0),comparison:trend,highConfidenceRecords:records.filter((o:any)=>o.confidence==="high").length,verifiedRecords:records.filter((o:any)=>o.status==="verified").length};
+  });
+  const [habitatPressure,incidentCounts]=await Promise.all([
+    Incident.aggregate([{$match:{organizationId:new mongoose.Types.ObjectId(String(org)),status:{$nin:["resolved","closed"]}}},{$group:{_id:"$protectedAreaId",openIncidents:{$sum:1},criticalIncidents:{$sum:{$cond:[{$eq:["$severity","critical"]},1,0]}}}}]),
+    Incident.aggregate([{$match:{organizationId:new mongoose.Types.ObjectId(String(org))}},{$group:{_id:"$status",count:{$sum:1}}}])
+  ]);
+  res.json({data,habitatPressure,incidentCounts,window:{currentStart,previousStart,end:now},note:"These are counts of submitted observation records and reported individuals in the database, not wildlife population estimates or independently verified ecological trends."});
+}));
+conservationRouter.patch("/incidents/:id/response", requirePermission("incidents:update"), asyncHandler(async(req,res)=>{
+  const parsed=z.object({status:z.enum(["under_review","actioned","resolved","closed"]),notes:z.string().trim().min(5).max(2000),assignedToUserId:z.string().optional()}).safeParse(req.body);
+  if(!parsed.success){res.status(400).json({error:{message:"Incident response status, notes or assignee are invalid",issues:parsed.error.flatten(),status:400}});return;}
+  const item=await Incident.findOne({_id:req.params.id,organizationId:req.auth!.org});
+  if(!item){res.status(404).json({error:{message:"Incident not found in this organization",status:404}});return;}
+  if(!canTransitionIncident(item.status,parsed.data.status)){res.status(409).json({error:{message:"Incident response transition is not permitted",status:409}});return;}
+  let assignedToUserId=item.assignedToUserId;
+  if(parsed.data.assignedToUserId){const membership=await Membership.findOne({organizationId:req.auth!.org,userId:parsed.data.assignedToUserId,status:"active",role:{$in:["owner","admin","conservation_manager","field_officer"]}}).select("userId").lean();if(!membership){res.status(404).json({error:{message:"Assignee must be an active conservation team member",status:404}});return;}assignedToUserId=(membership as any).userId;}
+  const previous=item.status;item.status=parsed.data.status;item.resolutionNotes=parsed.data.notes;item.assignedToUserId=assignedToUserId;
+  item.responseHistory.push({fromStatus:previous,toStatus:item.status,actorId:req.auth!.sub,assignedToUserId,notes:parsed.data.notes,at:new Date()} as any);
+  await item.save();await audit(req,"incident.response_updated","incident",String(item._id),{from:previous,to:item.status,assignedToUserId:assignedToUserId?String(assignedToUserId):null});
+  res.json({data:item});
+}));
+conservationRouter.get("/incidents/:id/history", requirePermission("incidents:read"), asyncHandler(async(req,res)=>{
+  const item=await Incident.findOne({_id:req.params.id,organizationId:req.auth!.org}).select("_id responseHistory");
+  if(!item){res.status(404).json({error:{message:"Incident not found",status:404}});return;}
+  res.json({data:item.responseHistory??[]});
 }));
 conservationRouter.get("/summary", requirePermission("conservation:analytics"), asyncHandler(async(req,res)=>{
   const org=req.auth!.org;
