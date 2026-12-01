@@ -1,0 +1,20 @@
+{
+  "name": "wildlifeos",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["apps/api", "apps/web"],
+  "scripts": {
+    "dev": "concurrently \"npm run dev -w @wildlifeos/api\" \"npm run dev -w @wildlifeos/web\"",
+    "build": "npm run build -w @wildlifeos/api && npm run build -w @wildlifeos/web",
+    "typecheck": "npm run typecheck -w @wildlifeos/api && npm run typecheck -w @wildlifeos/web",
+    "lint": "npm run lint -w @wildlifeos/api && npm run lint -w @wildlifeos/web",
+    "test": "npm run test -w @wildlifeos/api",
+    "format:check": "prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2"
+  }
+}
