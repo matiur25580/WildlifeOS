@@ -24,6 +24,16 @@ React 18, TypeScript, Vite, Node.js 22, Express 4, MongoDB 7, Mongoose 8, Zod, s
 - Incident reporting for poaching, wildlife conflict, habitat loss, wildfire, pollution, injured animals and illegal activity.
 - Severity and incident status tracking, optional patrol linkage and conservation summary counts.
 
+## M5 — Biodiversity monitoring intelligence
+- Species-level comparison of submitted observation record counts over the latest 30 days versus the preceding 30 days.
+- Confidence and verification counts, habitat-level open/critical incident pressure and incident status distribution.
+- No population estimates or predictive ecological conclusions; observation counts are field-record activity only.
+
+## M6 — Incident response management
+- Controlled incident lifecycle: reported → under review → actioned → resolved → closed.
+- Assign active conservation-team members, record mandatory response notes and append-only response history.
+- Tenant-scoped history endpoint and audit events for every response transition.
+
 ## API
 All endpoints are under `/api/v1/conservation` and require a bearer access token.
 | Method | Endpoint | Purpose |
