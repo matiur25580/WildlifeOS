@@ -9,10 +9,23 @@
 - [x] Security middleware and centralized errors
 - [x] Automated CI, tests, container definitions, and architecture documentation
 
-## M2 — Identity and conservation workspace
+## M2 — Identity and initial conservation registry
 
-Planned scope: organization identity, tenant-scoped memberships and roles, secure session lifecycle, audit trail, and initial conservation registry capabilities. Exact domain entities and authorization rules should be validated before implementation.
+- [x] Organization registration and owner membership
+- [x] Salted scrypt password hashing
+- [x] Short-lived HMAC-signed access tokens
+- [x] Hashed opaque refresh sessions with rotation, revocation, and HttpOnly cookie delivery
+- [x] Active account, organization, and membership checks on authenticated requests
+- [x] Role-based permissions for protected-area operations
+- [x] Tenant-scoped protected-area registry, compound unique code index, search, filtering, and pagination
+- [x] Organization-scoped audit events
+- [x] React identity and protected-area management workspace
+- [x] Security primitive tests and M2 documentation
+
+## M3 — Conservation intelligence
+
+Planned: species catalogue and taxonomy references, habitat/ecosystem registry, observation intake with evidence metadata, validated geospatial boundaries, and field-data provenance. Domain data contracts and privacy controls must be established before implementation.
 
 ## Later milestones
 
-Protected-area and habitat registries, species catalogue, observation workflows, ranger operations, conservation projects, environmental incident management, geospatial analysis, and external data integrations. Integrations, analytics, and field workflows will be described as implemented only after their contracts and tests exist.
+Ranger operations, patrol planning, conservation projects, environmental incidents, geospatial analysis, analytics, partner collaboration, and external biodiversity data integrations. Integrations and analytics will be described as available only after their contracts and tests exist.
