@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 import { Membership } from "../models/membership.js";
 import { Organization } from "../models/organization.js";
 import { User } from "../models/user.js";
+import { hasPermission, type Permission } from "../security/permissions.js";
 import { verifyAccessToken } from "../security/tokens.js";
 
 export const authenticate: RequestHandler = async (request, response, next) => {
@@ -29,17 +30,15 @@ export const authenticate: RequestHandler = async (request, response, next) => {
   }
 };
 
-export const requirePermission = (permission: import("../security/permissions.js").Permission): RequestHandler =>
+export const requirePermission = (permission: Permission): RequestHandler =>
   (request, response, next) => {
     if (!request.auth) {
       response.status(401).json({ error: { message: "Authentication required", status: 401 } });
       return;
     }
-    import("../security/permissions.js").then(({ hasPermission }) => {
-      if (!hasPermission(request.auth!.role, permission)) {
-        response.status(403).json({ error: { message: "Insufficient permission", status: 403 } });
-        return;
-      }
-      next();
-    }).catch(next);
+    if (!hasPermission(request.auth.role, permission)) {
+      response.status(403).json({ error: { message: "Insufficient permission", status: 403 } });
+      return;
+    }
+    next();
   };
