@@ -4,6 +4,7 @@ import { z } from "zod";
 import { asyncHandler } from "../middleware/async-handler.js";
 import { authenticate, requirePermission } from "../middleware/authenticate.js";
 import { AuditEvent } from "../models/audit-event.js";
+import { Membership } from "../models/membership.js";
 
 const model = (name: string, schema: mongoose.Schema) =>
   (mongoose.models[name] as mongoose.Model<any> | undefined) ?? mongoose.model<any>(name, schema);
@@ -187,7 +188,7 @@ conservationRouter.get("/patrols", requirePermission("patrols:read"), asyncHandl
 conservationRouter.post("/patrols", requirePermission("patrols:create"), asyncHandler(async(req,res)=>{
   const parsed=patrolInput.safeParse(req.body);if(!parsed.success){res.status(400).json({error:{message:"Invalid patrol plan",issues:parsed.error.flatten(),status:400}});return;}
   if(new Date(parsed.data.scheduledEnd)<=new Date(parsed.data.scheduledStart)){res.status(400).json({error:{message:"Patrol end must be after start",status:400}});return;}
-  const area=await ensureArea(req.auth!.org,parsed.data.protectedAreaId);if(!area){res.status(404).json({error:{message:"Protected area not found",status:404}});return;}
+  const area=await ensureArea(req.auth!.org,parsed.data.protectedAreaId);const lead=await Membership.findOne({organizationId:req.auth!.org,userId:parsed.data.leadUserId,status:"active",role:{$in:["owner","admin","conservation_manager","field_officer"]}}).select("_id").lean();if(!area||!lead){res.status(404).json({error:{message:"Protected area or eligible patrol lead not found in this organization",status:404}});return;}
   const item=await Patrol.create({...parsed.data,protectedAreaId:area,scheduledStart:new Date(parsed.data.scheduledStart),scheduledEnd:new Date(parsed.data.scheduledEnd),organizationId:req.auth!.org,createdBy:req.auth!.sub});
   await audit(req,"patrol.created","patrol",String(item._id),{reference:item.reference});res.status(201).json({data:item});
 }));
