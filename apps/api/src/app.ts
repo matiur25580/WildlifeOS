@@ -4,6 +4,8 @@ import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import { env } from "./config/env.js";
 import { errorHandler } from "./middleware/error-handler.js";
+import { authRouter } from "./routes/auth.js";
+import { protectedAreasRouter } from "./routes/protected-areas.js";
 
 export const app = express();
 app.disable("x-powered-by");
@@ -15,6 +17,8 @@ app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: "draf
 app.get("/api/v1/health", (_request, response) => {
   response.status(200).json({ status: "ok", service: "wildlifeos-api", version: "v1", timestamp: new Date().toISOString() });
 });
+app.use("/api/v1/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false }), authRouter);
+app.use("/api/v1/protected-areas", protectedAreasRouter);
 
 app.use((_request, response) => response.status(404).json({ error: { message: "Resource not found", status: 404 } }));
 app.use(errorHandler);
