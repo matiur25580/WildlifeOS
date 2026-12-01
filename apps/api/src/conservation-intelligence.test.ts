@@ -1,22 +1,23 @@
-import {describe,expect,it} from "vitest";
+import assert from "node:assert/strict";
+import {describe,it} from "node:test";
 import {canTransitionIncident,compareObservationWindows} from "./conservation-intelligence.js";
 describe("observation monitoring comparisons",()=>{
  it("compares recorded observation counts without implying population estimates",()=>{
-  expect(compareObservationWindows(15,10)).toMatchObject({deltaPercent:50,trend:"rising"});
-  expect(compareObservationWindows(8,10)).toMatchObject({deltaPercent:-20,trend:"falling"});
-  expect(compareObservationWindows(10,10).trend).toBe("stable");
+  assert.deepEqual(compareObservationWindows(15,10),{current:15,previous:10,deltaPercent:50,trend:"rising"});
+  assert.deepEqual(compareObservationWindows(8,10),{current:8,previous:10,deltaPercent:-20,trend:"falling"});
+  assert.equal(compareObservationWindows(10,10).trend,"stable");
  });
  it("does not calculate a percentage without a baseline",()=>{
-  expect(compareObservationWindows(3,0)).toMatchObject({deltaPercent:null,trend:"no_baseline"});
-  expect(compareObservationWindows(0,0).trend).toBe("no_activity");
+  assert.deepEqual(compareObservationWindows(3,0),{current:3,previous:0,deltaPercent:null,trend:"no_baseline"});
+  assert.equal(compareObservationWindows(0,0).trend,"no_activity");
  });
 });
 describe("incident response lifecycle",()=>{
  it("requires ordered review and action before closure",()=>{
-  expect(canTransitionIncident("reported","under_review")).toBe(true);
-  expect(canTransitionIncident("under_review","actioned")).toBe(true);
-  expect(canTransitionIncident("actioned","resolved")).toBe(true);
-  expect(canTransitionIncident("reported","closed")).toBe(false);
-  expect(canTransitionIncident("closed","resolved")).toBe(false);
+  assert.equal(canTransitionIncident("reported","under_review"),true);
+  assert.equal(canTransitionIncident("under_review","actioned"),true);
+  assert.equal(canTransitionIncident("actioned","resolved"),true);
+  assert.equal(canTransitionIncident("reported","closed"),false);
+  assert.equal(canTransitionIncident("closed","resolved"),false);
  });
 });
