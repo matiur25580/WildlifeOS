@@ -1,4 +1,4 @@
-import { Schema, model, models } from "mongoose";
+import mongoose, { Schema, model } from "mongoose";
 
 const protectedAreaSchema = new Schema({
   organizationId: { type: Schema.Types.ObjectId, ref: "Organization", required: true, index: true },
@@ -18,4 +18,4 @@ protectedAreaSchema.index({ organizationId: 1, code: 1 }, { unique: true });
 protectedAreaSchema.index({ organizationId: 1, status: 1, createdAt: -1 });
 protectedAreaSchema.index({ organizationId: 1, name: "text", code: "text", country: "text", region: "text" });
 
-export const ProtectedArea = models.ProtectedArea ?? model("ProtectedArea", protectedAreaSchema);
+export const ProtectedArea = mongoose.models.ProtectedArea ?? model("ProtectedArea", protectedAreaSchema);

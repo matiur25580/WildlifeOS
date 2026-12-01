@@ -1,4 +1,4 @@
-import { Schema, model, models } from "mongoose";
+import mongoose, { Schema, model } from "mongoose";
 
 export const membershipRoles = ["owner", "admin", "conservation_manager", "field_officer", "researcher", "viewer"] as const;
 const membershipSchema = new Schema({
@@ -9,4 +9,4 @@ const membershipSchema = new Schema({
 }, { timestamps: true });
 membershipSchema.index({ organizationId: 1, userId: 1 }, { unique: true });
 
-export const Membership = models.Membership ?? model("Membership", membershipSchema);
+export const Membership = mongoose.models.Membership ?? model("Membership", membershipSchema);
