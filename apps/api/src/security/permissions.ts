@@ -14,6 +14,7 @@ export const permissions = {
   "patrols:update": ["owner", "admin", "conservation_manager", "field_officer"],
   "incidents:read": ["owner", "admin", "conservation_manager", "field_officer", "researcher", "viewer"],
   "incidents:create": ["owner", "admin", "conservation_manager", "field_officer", "researcher"],
+  "incidents:update": ["owner", "admin", "conservation_manager", "field_officer"],
   "conservation:analytics": ["owner", "admin", "conservation_manager", "researcher", "viewer"]
 } as const;
 export type Permission = keyof typeof permissions;
