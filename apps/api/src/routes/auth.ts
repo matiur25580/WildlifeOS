@@ -14,7 +14,7 @@ import { createAccessToken, createRefreshToken, hashRefreshToken } from "../secu
 
 export const authRouter = Router();
 const cookieName = "wildlifeos_refresh";
-const cookieOptions = { httpOnly: true, secure: env.NODE_ENV === "production", sameSite: "lax" as const, path: "/api/v1/auth" };
+const cookieOptions = { httpOnly: true, secure: env.NODE_ENV === "production", sameSite: "strict" as const, path: "/api/v1/auth" };
 const registerSchema = z.object({
   name: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(254),
@@ -73,6 +73,7 @@ authRouter.post("/register", asyncHandler(async (request, response) => {
     response.status(201).json({ accessToken, user: safeUser(user), organization: { id: String(organization._id), name: organization.name, slug: organization.slug }, membership: { id: String(membership._id), role: membership.role } });
   } catch (error) {
     if (membership) await Membership.deleteOne({ _id: membership._id });
+    if (user) await RefreshSession.deleteMany({ userId: user._id });
     if (user) await User.deleteOne({ _id: user._id });
     if (organization) await Organization.deleteOne({ _id: organization._id });
     throw error;
