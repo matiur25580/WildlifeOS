@@ -59,23 +59,28 @@ authRouter.post("/register", asyncHandler(async (request, response) => {
     return;
   }
 
-  let organization: Awaited<ReturnType<typeof Organization.create>> | null = null;
-  let user: Awaited<ReturnType<typeof User.create>> | null = null;
-  let membership: Awaited<ReturnType<typeof Membership.create>> | null = null;
+  let organizationId: string | undefined;
+  let userId: string | undefined;
+  let membershipId: string | undefined;
   try {
     const baseSlug = organizationName.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "conservation";
     const slug = `${baseSlug}-${randomBytes(3).toString("hex")}`;
-    organization = await Organization.create({ name: organizationName, slug });
-    user = await User.create({ name, email: normalizedEmail, passwordHash: await hashPassword(password) });
-    membership = await Membership.create({ organizationId: organization._id, userId: user._id, role: "owner" });
-    const accessToken = await issueSession(String(user._id), String(organization._id), String(membership._id), membership.role, response);
-    await AuditEvent.create({ organizationId: organization._id, actorUserId: user._id, action: "identity.organization_registered", resourceType: "organization", resourceId: String(organization._id), metadata: { membershipId: String(membership._id) } });
-    response.status(201).json({ accessToken, user: safeUser(user), organization: { id: String(organization._id), name: organization.name, slug: organization.slug }, membership: { id: String(membership._id), role: membership.role } });
+    const organization = await Organization.create({ name: organizationName, slug });
+    organizationId = String(organization._id);
+    const user = await User.create({ name, email: normalizedEmail, passwordHash: await hashPassword(password) });
+    userId = String(user._id);
+    const membership = await Membership.create({ organizationId: organization._id, userId: user._id, role: "owner" });
+    membershipId = String(membership._id);
+    const accessToken = await issueSession(userId, organizationId, membershipId, membership.role, response);
+    await AuditEvent.create({ organizationId: organization._id, actorUserId: user._id, action: "identity.organization_registered", resourceType: "organization", resourceId: organizationId, metadata: { membershipId } });
+    response.status(201).json({ accessToken, user: safeUser(user), organization: { id: organizationId, name: organization.name, slug: organization.slug }, membership: { id: membershipId, role: membership.role } });
   } catch (error) {
-    if (membership) await Membership.deleteOne({ _id: membership._id });
-    if (user) await RefreshSession.deleteMany({ userId: user._id });
-    if (user) await User.deleteOne({ _id: user._id });
-    if (organization) await Organization.deleteOne({ _id: organization._id });
+    if (membershipId) await Membership.deleteOne({ _id: membershipId });
+    if (userId) {
+      await RefreshSession.deleteMany({ userId });
+      await User.deleteOne({ _id: userId });
+    }
+    if (organizationId) await Organization.deleteOne({ _id: organizationId });
     throw error;
   }
 }));
