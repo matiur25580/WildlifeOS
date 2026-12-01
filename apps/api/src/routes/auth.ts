@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { Router } from "express";
+import { Router, type Request } from "express";
 import { z } from "zod";
 import { env } from "../config/env.js";
 import { asyncHandler } from "../middleware/async-handler.js";
@@ -27,6 +27,13 @@ const loginSchema = z.object({
   organizationSlug: z.string().trim().min(2).max(64).optional()
 });
 
+function readRefreshCookie(request: Request): string | undefined {
+  const raw = request.headers.cookie;
+  if (!raw) return undefined;
+  const entry = raw.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${cookieName}=`));
+  return entry ? decodeURIComponent(entry.slice(cookieName.length + 1)) : undefined;
+}
+
 async function issueSession(userId: string, organizationId: string, membershipId: string, role: string, response: import("express").Response) {
   const refreshToken = createRefreshToken();
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -52,18 +59,20 @@ authRouter.post("/register", asyncHandler(async (request, response) => {
     return;
   }
 
-  let organization: import("mongoose").HydratedDocument<unknown> | null = null;
-  let user: import("mongoose").HydratedDocument<unknown> | null = null;
+  let organization: Awaited<ReturnType<typeof Organization.create>> | null = null;
+  let user: Awaited<ReturnType<typeof User.create>> | null = null;
+  let membership: Awaited<ReturnType<typeof Membership.create>> | null = null;
   try {
     const baseSlug = organizationName.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "conservation";
     const slug = `${baseSlug}-${randomBytes(3).toString("hex")}`;
     organization = await Organization.create({ name: organizationName, slug });
     user = await User.create({ name, email: normalizedEmail, passwordHash: await hashPassword(password) });
-    const membership = await Membership.create({ organizationId: organization._id, userId: user._id, role: "owner" });
+    membership = await Membership.create({ organizationId: organization._id, userId: user._id, role: "owner" });
     const accessToken = await issueSession(String(user._id), String(organization._id), String(membership._id), membership.role, response);
     await AuditEvent.create({ organizationId: organization._id, actorUserId: user._id, action: "identity.organization_registered", resourceType: "organization", resourceId: String(organization._id), metadata: { membershipId: String(membership._id) } });
     response.status(201).json({ accessToken, user: safeUser(user), organization: { id: String(organization._id), name: organization.name, slug: organization.slug }, membership: { id: String(membership._id), role: membership.role } });
   } catch (error) {
+    if (membership) await Membership.deleteOne({ _id: membership._id });
     if (user) await User.deleteOne({ _id: user._id });
     if (organization) await Organization.deleteOne({ _id: organization._id });
     throw error;
@@ -83,12 +92,9 @@ authRouter.post("/login", asyncHandler(async (request, response) => {
     return;
   }
   const memberships = await Membership.find({ userId: user._id, status: "active" }).sort({ createdAt: 1 });
-  const selected = organizationSlug
-    ? memberships.find((item) => String(item.organizationId) && item.organizationId)
-    : memberships[0];
-  let membership = selected;
+  let membership = memberships[0];
   if (organizationSlug) {
-    const organization = await Organization.findOne({ slug: organizationSlug.toLowerCase(), status: "active" }).select("_id name slug");
+    const organization = await Organization.findOne({ slug: organizationSlug.toLowerCase(), status: "active" }).select("_id");
     membership = organization ? memberships.find((item) => String(item.organizationId) === String(organization._id)) : undefined;
   }
   if (!membership) {
@@ -106,8 +112,8 @@ authRouter.post("/login", asyncHandler(async (request, response) => {
 }));
 
 authRouter.post("/refresh", asyncHandler(async (request, response) => {
-  const token = request.cookies?.[cookieName] ?? request.header("x-refresh-token");
-  if (!token || typeof token !== "string") {
+  const token = readRefreshCookie(request) ?? request.header("x-refresh-token");
+  if (!token) {
     response.status(401).json({ error: { message: "Refresh session required", status: 401 } });
     return;
   }
@@ -136,10 +142,8 @@ authRouter.post("/refresh", asyncHandler(async (request, response) => {
 }));
 
 authRouter.post("/logout", asyncHandler(async (request, response) => {
-  const token = request.cookies?.[cookieName] ?? request.header("x-refresh-token");
-  if (typeof token === "string" && token) {
-    await RefreshSession.updateOne({ tokenHash: hashRefreshToken(token), revokedAt: null }, { $set: { revokedAt: new Date() } });
-  }
+  const token = readRefreshCookie(request) ?? request.header("x-refresh-token");
+  if (token) await RefreshSession.updateOne({ tokenHash: hashRefreshToken(token), revokedAt: null }, { $set: { revokedAt: new Date() } });
   response.clearCookie(cookieName, cookieOptions);
   response.status(204).end();
 }));
