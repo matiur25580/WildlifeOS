@@ -75,7 +75,7 @@ rescueRouter.post("/", asyncHandler(async (req, res) => {
     p.habitatId ? mongoose.model("WildlifeHabitat").findOne({ _id: p.habitatId, organizationId: org }).select("_id protectedAreaId").lean<any>() : Promise.resolve(null),
     p.assignedToUserId ? Membership.findOne({ organizationId: org, userId: p.assignedToUserId, status: "active", role: { $in: fieldTeam } }).select("_id").lean() : Promise.resolve(true)
   ]);
-  if (!species || !area || (p.habitatId && (!habitat || String(habitat.protectedAreaId) !== String(area._id))) || !assignee) return fail(res, 404, "Species, protected area, matching habitat or eligible assignee not found in this organization");
+  if (!species || !area || (p.habitatId && (!habitat || String((habitat as any).protectedAreaId) !== String((area as any)._id))) || !assignee) return fail(res, 404, "Species, protected area, matching habitat or eligible assignee not found in this organization");
   const item = await RescueCase.create({ ...p, reference: p.reference.toUpperCase(), reportedAt: new Date(p.reportedAt), speciesId: (species as any)._id, protectedAreaId: (area as any)._id, habitatId: habitat ? (habitat as any)._id : null, assignedToUserId: p.assignedToUserId ?? null, organizationId: org, createdBy: req.auth!.sub });
   await audit(req, "wildlife_rescue_case.created", String(item._id), { reference: item.reference, reason: item.reason });
   res.status(201).json({ data: item });
