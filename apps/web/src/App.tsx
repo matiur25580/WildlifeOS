@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ConservationWorkspace } from "./ConservationWorkspace.js";
 import { ProjectWorkspace } from "./ProjectWorkspace.js";
+import { RescueReleaseWorkspace } from "./RescueReleaseWorkspace.js";
 import { Activity, ArrowUpRight, Leaf, LogOut, MapPinned, Plus, Search, ShieldCheck, Trees } from "lucide-react";
 
 const API = import.meta.env.VITE_API_URL ?? "http://localhost:4000/api/v1";
@@ -87,6 +88,7 @@ export default function App() {
     <div className="area-list">{areas.length?areas.map(area=><article className="area-row" key={area._id}><span className="area-symbol"><Trees/></span><div className="area-info"><div><h3>{area.name}</h3><span className={`tag ${area.status}`}>{labels[area.status]??area.status}</span></div><p>{area.code} · {area.designation.replaceAll("_"," ")} · {area.region?area.region+", ":""}{area.country}</p></div><span className="area-hectares">{area.areaHectares?area.areaHectares.toLocaleString()+" ha":"Area not set"}</span></article>):<div className="empty"><Trees size={28}/><strong>No protected areas found</strong><span>Add your first protected-area record or adjust the search filters.</span></div>}</div>
     <ConservationWorkspace token={session.accessToken} />
     <ProjectWorkspace token={session.accessToken} />
+    <RescueReleaseWorkspace token={session.accessToken} />
     <footer className="foot"><span>WILDLIFEOS · CONSERVATION OPERATIONS</span><span>Tenant-isolated organization data</span></footer>
   </div></section></main>;
 }

@@ -33,5 +33,13 @@
 - [x] Project-linked restoration interventions, protected-area/habitat validation and field assignments
 - [x] Controlled work lifecycle, measured outcomes, append-only work history and audit events
 
+## M9 — Wildlife rescue and rehabilitation
+- [x] Tenant-scoped rescue intake linked to species, protected areas and compatible habitats
+- [x] Assessment, care records, controlled lifecycle, case history and audit events
+
+## M10 — Release authorization and post-release monitoring
+- [x] Evidence-based readiness checklist, manager decision and recorded release details
+- [x] Post-release observation outcomes, tenant isolation and audit events
+
 ## Future milestones
 Geospatial boundary drawing, offline-first sync, partner exchange, population estimation, trend models, alert workflows, immutable audit retention and external biodiversity integrations remain future work.
