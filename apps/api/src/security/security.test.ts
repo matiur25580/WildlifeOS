@@ -15,7 +15,9 @@ describe("identity security primitives", () => {
   it("signs short-lived access claims and rejects tampering", () => {
     const token = createAccessToken({ sub: "user-1", org: "org-1", membership: "membership-1", role: "owner" });
     assert.equal(verifyAccessToken(token)?.role, "owner");
-    const tampered = token.slice(0, -1) + (token.endsWith("a") ? "b" : "a");
+    const signatureStart = token.lastIndexOf(".") + 1;
+    const signature = token.slice(signatureStart);
+    const tampered = token.slice(0, signatureStart) + (signature.startsWith("a") ? "b" : "a") + signature.slice(1);
     assert.equal(verifyAccessToken(tampered), null);
   });
 
