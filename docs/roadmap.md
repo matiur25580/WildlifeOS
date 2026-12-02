@@ -11,28 +11,27 @@
 - [x] Responsive React identity and protected-area workspace
 
 ## M3 — Biodiversity and habitat intelligence
-- [x] Tenant-scoped species catalogue with taxonomy, conservation status, population trend and native range
-- [x] Habitat/ecosystem registry linked only to protected areas in the same organization
-- [x] Wildlife observation intake with species/habitat/area references, validated coordinates, timestamps, confidence, provenance and evidence-reference metadata
+- [x] Tenant-scoped species catalogue, habitat registry and wildlife observation intake
 - [x] Compound tenant indexes, pagination, validation, RBAC and audit events
-- [x] No direct file upload or client-controlled tenant authority
 
 ## M4 — Ranger field operations and incident intelligence
-- [x] Planned patrols with protected-area scope, scheduling, lead and checkpoint coordinate schema
-- [x] Allow-listed patrol lifecycle transitions with start/completion timestamps
-- [x] Environmental and wildlife incident intake with severity, category, optional patrol link and location
-- [x] Conservation summary counts for species, habitats, observations, active patrols and open/critical incidents
+- [x] Planned patrols, lifecycle transitions, incident intake and conservation summary counts
 - [x] Role permissions and automated authorization tests
 
 ## M5 — Biodiversity monitoring intelligence
-- [x] Compare submitted observation record counts across rolling 30-day windows by species
-- [x] Include confidence/verification context and open/critical incident pressure by protected area
-- [x] Explicitly avoid population estimates or predictive ecological claims
+- [x] Rolling 30-day observation-record comparisons and protected-area incident pressure
+- [x] No population estimates or predictive ecological claims
 
 ## M6 — Incident response management
-- [x] Controlled incident response lifecycle with active-member assignment
-- [x] Append-only response history and tenant-scoped incident audit events
-- [x] Response status updates with mandatory notes and authorization checks
+- [x] Controlled incident response lifecycle, active-member assignment, append-only response history and audit events
+
+## M7 — Conservation project governance
+- [x] Tenant-scoped projects, area and lead validation, milestones, funding metadata and budget guardrails
+- [x] Controlled project lifecycle, reasoned expenditure updates and audit events
+
+## M8 — Habitat restoration execution
+- [x] Project-linked restoration interventions, protected-area/habitat validation and field assignments
+- [x] Controlled work lifecycle, measured outcomes, append-only work history and audit events
 
 ## Future milestones
-Geospatial boundary drawing and map layers, ranger assignment administration, offline-first field sync, partner data exchange, population estimation, trend models, alert workflows, immutable audit retention, and external biodiversity integrations. These are not represented as implemented.
+Geospatial boundary drawing, offline-first sync, partner exchange, population estimation, trend models, alert workflows, immutable audit retention and external biodiversity integrations remain future work.
