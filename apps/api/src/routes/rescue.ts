@@ -99,7 +99,7 @@ rescueRouter.patch("/:id/care", asyncHandler(async (req, res) => {
   if (!item) return fail(res, 404, "Rescue case not found");
   if (!["assessed", "in_care"].includes(item.status)) return fail(res, 409, "Case must be assessed before care can be recorded");
   item.careEntries.push({ ...p.data, recordedBy: req.auth!.sub, recordedAt: new Date() } as any);
-  if (item.status === "assessed") item.status = "in_care";
+  if (item.status === "assessed") { item.history.push({ fromStatus: "assessed", toStatus: "in_care", actorId: req.auth!.sub, notes: "Care commenced" } as any); item.status = "in_care"; }
   await item.save();
   await audit(req, "wildlife_rescue_case.care_recorded", String(item._id), { careType: p.data.careType });
   res.status(201).json({ data: item });
