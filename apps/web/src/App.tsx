@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ConservationWorkspace } from "./ConservationWorkspace.js";
 import { ProjectWorkspace } from "./ProjectWorkspace.js";
 import { RescueReleaseWorkspace } from "./RescueReleaseWorkspace.js";
+import { MonitoringReviewWorkspace } from "./MonitoringReviewWorkspace.js";
 import { Activity, ArrowUpRight, Leaf, LogOut, MapPinned, Plus, Search, ShieldCheck, Trees } from "lucide-react";
 
 const API = import.meta.env.VITE_API_URL ?? "http://localhost:4000/api/v1";
@@ -89,6 +90,7 @@ export default function App() {
     <ConservationWorkspace token={session.accessToken} />
     <ProjectWorkspace token={session.accessToken} />
     <RescueReleaseWorkspace token={session.accessToken} />
+    <MonitoringReviewWorkspace token={session.accessToken} role={session.membership.role} />
     <footer className="foot"><span>WILDLIFEOS · CONSERVATION OPERATIONS</span><span>Tenant-isolated organization data</span></footer>
   </div></section></main>;
 }

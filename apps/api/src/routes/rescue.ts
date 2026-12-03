@@ -5,6 +5,7 @@ import { asyncHandler } from "../middleware/async-handler.js";
 import { authenticate } from "../middleware/authenticate.js";
 import { AuditEvent } from "../models/audit-event.js";
 import { Membership } from "../models/membership.js";
+import { canReviewMonitoringEntry } from "../monitoring-review.js";
 
 const caseSchema = new Schema({
   organizationId: { type: Schema.Types.ObjectId, required: true, index: true },
@@ -22,7 +23,7 @@ const caseSchema = new Schema({
   assessment: { condition: { type: String, enum: ["stable", "guarded", "critical"] }, findings: { type: String, maxlength: 2000 }, treatmentPlan: { type: String, maxlength: 2000 }, assessedBy: Schema.Types.ObjectId, assessedAt: Date },
   careEntries: [{ careType: { type: String, enum: ["medical", "feeding", "rehabilitation", "observation", "other"], required: true }, notes: { type: String, required: true, maxlength: 2000 }, recordedBy: { type: Schema.Types.ObjectId, required: true }, recordedAt: { type: Date, default: Date.now } }],
   releaseReview: { veterinaryClearance: Boolean, independentFeeding: Boolean, normalMobility: Boolean, threatAssessmentComplete: Boolean, decision: { type: String, enum: ["approved", "rejected"] }, reviewerId: Schema.Types.ObjectId, reviewedAt: Date, notes: { type: String, maxlength: 2000 }, releaseSite: { type: String, maxlength: 300 }, releasedAt: Date },
-  monitoringEntries: [{ observedAt: { type: Date, required: true }, outcome: { type: String, enum: ["healthy", "needs_follow_up", "unobserved", "deceased"], required: true }, locationNote: { type: String, maxlength: 500 }, notes: { type: String, required: true, maxlength: 2000 }, recordedBy: { type: Schema.Types.ObjectId, required: true } }],
+  monitoringEntries: [{ observedAt: { type: Date, required: true }, outcome: { type: String, enum: ["healthy", "needs_follow_up", "unobserved", "deceased"], required: true }, locationNote: { type: String, maxlength: 500 }, notes: { type: String, required: true, maxlength: 2000 }, recordedBy: { type: Schema.Types.ObjectId, required: true }, review: { status: { type: String, enum: ["verified", "follow_up_required"] }, reviewerId: Schema.Types.ObjectId, reviewedAt: Date, notes: { type: String, maxlength: 2000 } } }],
   history: [{ fromStatus: String, toStatus: { type: String, required: true }, actorId: { type: Schema.Types.ObjectId, required: true }, notes: { type: String, maxlength: 2000 }, at: { type: Date, default: Date.now } }],
   createdBy: { type: Schema.Types.ObjectId, required: true }
 }, { timestamps: true });
@@ -142,6 +143,26 @@ rescueRouter.post("/:id/monitoring", asyncHandler(async (req, res) => {
   await item.save();
   await audit(req, "wildlife_rescue_case.post_release_monitoring_recorded", String(item._id), { outcome: p.data.outcome });
   res.status(201).json({ data: item });
+}));
+rescueRouter.patch("/:id/monitoring/:entryId/review", asyncHandler(async (req, res) => {
+  if (!managers.includes(req.auth!.role)) return fail(res, 403, "Only conservation managers can review post-release monitoring");
+  const p = z.object({ decision: z.enum(["verified", "follow_up_required"]), notes: z.string().trim().min(5).max(2000) }).safeParse(req.body);
+  if (!p.success) return fail(res, 400, "A monitoring review decision and reasoned notes are required");
+  const item = await RescueCase.findOne({ _id: req.params.id, organizationId: req.auth!.org, status: "released" });
+  if (!item) return fail(res, 404, "Released rescue case not found");
+  const entry = item.monitoringEntries.id(req.params.entryId);
+  if (!entry) return fail(res, 404, "Post-release monitoring entry not found");
+  if (String(entry.recordedBy) === String(req.auth!.sub)) return fail(res, 403, "Monitoring reviewers must be independent of the field observer");
+  if (!canReviewMonitoringEntry({ recordedBy: String(entry.recordedBy), reviewerId: String(req.auth!.sub), existingDecision: entry.review?.status })) return fail(res, 409, "This monitoring entry has already been reviewed");
+  const reviewedAt = new Date();
+  const updated = await RescueCase.findOneAndUpdate(
+    { _id: item._id, organizationId: req.auth!.org, status: "released", monitoringEntries: { $elemMatch: { _id: req.params.entryId, recordedBy: { $ne: req.auth!.sub }, "review.status": { $exists: false } } } },
+    { $set: { "monitoringEntries.$.review": { status: p.data.decision, reviewerId: req.auth!.sub, reviewedAt, notes: p.data.notes } } },
+    { new: true, runValidators: true }
+  );
+  if (!updated) return fail(res, 409, "Monitoring entry changed or was reviewed by another manager; refresh and retry");
+  await audit(req, "wildlife_rescue_case.post_release_monitoring_reviewed", String(item._id), { entryId: req.params.entryId, decision: p.data.decision });
+  res.json({ data: updated });
 }));
 rescueRouter.get("/:id/history", asyncHandler(async (req, res) => {
   if (!readers.includes(req.auth!.role)) return fail(res, 403, "Insufficient permission");

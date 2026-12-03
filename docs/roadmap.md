@@ -41,5 +41,11 @@
 - [x] Evidence-based readiness checklist, manager decision and recorded release details
 - [x] Post-release observation outcomes, tenant isolation and audit events
 
+## M11 — Post-release monitoring review governance
+- [x] Manager-led independent review of field-submitted post-release observations
+- [x] Verified versus follow-up-required decisions with reviewer, timestamp and rationale
+- [x] Observer/reviewer separation, one-time decisions, tenant scoping and audit events
+- [x] Monitoring review workspace and lifecycle tests
+
 ## Future milestones
-Geospatial boundary drawing, offline-first sync, partner exchange, population estimation, trend models, alert workflows, immutable audit retention and external biodiversity integrations remain future work.
+Geospatial boundary drawing, offline-first sync, partner exchange, population estimation, trend models, automated alert delivery, immutable audit retention and external biodiversity integrations remain future work.
