@@ -48,7 +48,7 @@ const CloseoutEvent = mongoose.models.WildlifeRescueCaseCloseoutEvent ?? mongoos
 export const rescueCloseoutsRouter = Router();
 rescueCloseoutsRouter.use(authenticate);
 const managers = ["owner", "admin", "conservation_manager"];
-const proposalRoles = [...managers, "field_officer"];
+const proposalRoles = [...managers, "field_officer", "researcher"];
 const oid = (value: string) => mongoose.isValidObjectId(value);
 const orgId = (req: any) => new mongoose.Types.ObjectId(req.auth!.org);
 const userId = (req: any) => new mongoose.Types.ObjectId(req.auth!.sub);
