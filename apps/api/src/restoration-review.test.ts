@@ -16,6 +16,11 @@ describe("restoration outcome eligibility", () => {
     assert.equal(result.metrics.plants.state, "not_supplied");
     assert.equal(result.metrics.plants.attainmentPercent, null);
   });
+  it("handles zero targets without dividing by zero", () => {
+    const result = evaluateRestorationOutcome({ status: "completed", targetPlants: 0, actualPlants: 5 });
+    assert.equal(result.eligible, true);
+    if (result.eligible) { assert.equal(result.metrics.plants.attainmentPercent, null); assert.equal(result.metrics.plants.aboveTarget, true); }
+  });
   it("flags above-target measurements without treating them as ecological success", () => {
     const result = evaluateRestorationOutcome({ status: "completed", targetPlants: 10, actualPlants: 12 });
     assert.equal(result.eligible, true);
