@@ -61,13 +61,13 @@
 - [x] Closeout register and reviewer workspace with policy tests and API documentation
 - [ ] MongoDB-backed integration, cross-tenant adversarial and multi-user browser validation
 
-## M14 — Habitat restoration outcome verification & evidence review (scope)
-- [ ] Tenant-scoped outcome review proposals linked to completed restoration interventions
-- [ ] Immutable source snapshots for planned targets, measured outcomes, field notes and evidence-reference metadata
-- [ ] Deterministic completeness and target-attainment indicators; no ecological impact or biodiversity claims
-- [ ] Independent conservation-manager approval or return-for-correction
-- [ ] Stale-version protection, append-only review events and audit records
-- [ ] Bounded register/detail APIs, React review workspace, policy tests and API/security documentation
+## M14 — Habitat restoration outcome verification & evidence review (implementation PR)
+- [x] Tenant-scoped outcome proposals for completed restoration interventions
+- [x] Immutable source snapshots and safe evidence-reference metadata
+- [x] Deterministic separate target/actual area and plant-count indicators without ecological claims
+- [x] Independent manager approval/return, stale-source protection and append-only decision events
+- [x] Bounded register/detail APIs, React review workspace and policy tests
+- [ ] Exact-head CI, MongoDB-backed integration, adversarial tenant-isolation and multi-user browser validation
 
 ## Future milestones
 Geospatial boundary drawing, offline-first sync, partner exchange, population estimation, trend models, automated alert delivery, immutable audit retention and external biodiversity integrations remain future work.

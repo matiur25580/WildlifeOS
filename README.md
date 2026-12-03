@@ -5,9 +5,8 @@
 WildlifeOS gives conservation organizations an organization-scoped workspace for protected landscapes, species and habitat records, field observations, ranger patrols, environmental incidents, conservation projects, habitat restoration, wildlife rescue and release monitoring.
 
 ## Milestone status
-- **M1–M8:** enterprise foundation, identity, biodiversity, field operations, monitoring intelligence, incident response, conservation projects and habitat restoration merged.
-- **M9:** wildlife rescue and rehabilitation case management.
-- **M10:** release authorization and post-release monitoring.
+- **M1–M13:** enterprise foundation, biodiversity and field operations, conservation projects and restoration, rescue-to-release governance, post-release review, follow-up oversight and rescue case closeout merged.
+- **M14:** habitat restoration outcome verification and evidence review (implementation PR).
 
 ## Technology
 React 18, TypeScript, Vite, Node.js 22, Express 4, MongoDB 7, Mongoose 8, Zod, salted scrypt, HMAC access tokens, hashed rotating refresh sessions, Helmet, explicit CORS, rate limiting and GitHub Actions.
@@ -71,3 +70,12 @@ These 12 vertically arranged panels are **illustrative mockups** with fictional 
 
 ## Roadmap and production readiness
 The milestone sections above describe the delivered scope. Future candidates include secure field evidence storage, offline ranger workflows, verified biodiversity data sources, controlled partner integrations, privacy-aware geospatial access, observability, resilience testing and independent wildlife-welfare/security review. These are not claimed as implemented.
+
+
+## M14 — Habitat restoration outcome verification & evidence review
+- Submit a field outcome summary for completed restoration work with optional safe evidence-reference metadata.
+- Compare target and actual restored area / plant counts independently; missing values remain explicitly missing and no composite ecological score is generated.
+- Require an independent conservation-manager decision, immutable source snapshots, versioned resubmission, append-only review events and audit history.
+- Keep organization scope derived from authenticated membership; no upload pipeline or remote evidence fetch is included.
+
+This workflow reviews the completeness and provenance of operational records only. It does not certify ecological success, biodiversity gain, scientific validity or regulatory compliance.
