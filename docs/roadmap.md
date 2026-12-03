@@ -69,5 +69,13 @@
 - [ ] Stale-version protection, append-only review events and audit records
 - [ ] Bounded register/detail APIs, React review workspace, policy tests and API/security documentation
 
+## M14 — Habitat restoration outcome verification & evidence review (implementation branch)
+- [x] Tenant-scoped outcome proposals for completed restoration interventions
+- [x] Immutable source snapshots and safe evidence-reference metadata
+- [x] Deterministic separate target/actual area and plant-count indicators without ecological claims
+- [x] Independent manager approval/return, stale-source protection and append-only decision events
+- [x] Bounded register/detail APIs, React review workspace and policy tests
+- [ ] Exact-head CI, MongoDB-backed integration, adversarial tenant-isolation and multi-user browser validation
+
 ## Future milestones
 Geospatial boundary drawing, offline-first sync, partner exchange, population estimation, trend models, automated alert delivery, immutable audit retention and external biodiversity integrations remain future work.
