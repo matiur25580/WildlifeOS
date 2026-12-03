@@ -164,7 +164,7 @@ rescueCloseoutsRouter.patch("/:id/resubmit", asyncHandler(async (req, res) => {
   await session.withTransaction(async () => {
    updated = await RescueCaseCloseout.findOneAndUpdate({ _id: existing._id, organizationId: orgId(req), status: "returned_for_follow_up", version: parsed.data.expectedVersion }, {
     $set: { closedAt: new Date(parsed.data.closedAt), careSummary: parsed.data.careSummary, followUpCompletionState: check.followUpCompletionState, unresolvedConcerns: parsed.data.unresolvedConcerns, evidenceReferences: parsed.data.evidenceReferences, snapshot: snapshotCase(item), status: "proposed", reviewerId: null, reviewedAt: null, decisionNote: "", updatedAt: new Date() },
-    $inc: { version: 1 }
+    $push: { snapshotHistory: { version: parsed.data.expectedVersion + 1, snapshot: snapshotCase(item), createdAt: new Date() } }, $inc: { version: 1 }
    }, { new: true, runValidators: true, session });
    if (!updated) throw Object.assign(new Error("Closeout changed; refresh and retry"), { status: 409 });
    await CloseoutEvent.create([{ organizationId: orgId(req), closeoutId: existing._id, sequence: updated.version, action: "resubmitted", actorId: userId(req), rationale: parsed.data.careSummary, occurredAt: new Date() }], { session });
@@ -192,7 +192,7 @@ rescueCloseoutsRouter.patch("/:id/decision", asyncHandler(async (req, res) => {
     const item: any = await RescueCase.findOne({ _id: existing.caseId, organizationId: orgId(req) }).lean();
     if (!item) throw Object.assign(new Error("Rescue case not found"), { status: 404 });
     const check = eligibility(item); if (!check.eligible) throw Object.assign(new Error(check.reason ?? "Rescue case is no longer eligible for closeout"), { status: 409 });
-    if ((item.__v ?? 0) !== (existing.snapshot as any).caseVersion) throw Object.assign(new Error("Rescue case changed after proposal; refresh and resubmit"), { status: 409 });
+    if ((item.__v ?? 0) !== (existing.snapshot as any).caseVersion || JSON.stringify(snapshotCase(item)) !== JSON.stringify(existing.snapshot)) throw Object.assign(new Error("Rescue case changed after proposal; refresh and resubmit"), { status: 409 });
     const changed = await RescueCase.findOneAndUpdate({ _id: existing.caseId, organizationId: orgId(req), status: item.status, __v: item.__v ?? 0 }, {
      $set: { status: "closed" }, $push: { history: { fromStatus: item.status, toStatus: "closed", actorId: userId(req), notes: p.data.rationale, at: new Date() } }, $inc: { __v: 1 }
     }, { new: true, runValidators: true, session });
