@@ -71,3 +71,12 @@ These 12 vertically arranged panels are **illustrative mockups** with fictional 
 
 ## Roadmap and production readiness
 The milestone sections above describe the delivered scope. Future candidates include secure field evidence storage, offline ranger workflows, verified biodiversity data sources, controlled partner integrations, privacy-aware geospatial access, observability, resilience testing and independent wildlife-welfare/security review. These are not claimed as implemented.
+
+
+## M14 — Habitat restoration outcome verification & evidence review
+- Submit a field outcome summary for completed restoration work with optional safe evidence-reference metadata.
+- Compare target and actual restored area / plant counts independently; missing values remain explicitly missing and no composite ecological score is generated.
+- Require an independent conservation-manager decision, immutable source snapshots, versioned resubmission, append-only review events and audit history.
+- Keep organization scope derived from authenticated membership; no upload pipeline or remote evidence fetch is included.
+
+This workflow reviews the completeness and provenance of operational records only. It does not certify ecological success, biodiversity gain, scientific validity or regulatory compliance.
