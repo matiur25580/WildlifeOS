@@ -19,7 +19,7 @@ export function evaluateRescueCloseoutEligibility(item: RescueCloseoutCase): Eli
  const pending = item.monitoringEntries.filter(entry => !entry.review?.status);
  if (pending.length) return { eligible: false, reason: "Every post-release observation must have an independent review", unresolvedConcerns: pending.map(entry => `Monitoring observation ${entry._id ?? "unknown"} is awaiting review`) };
  const required = item.monitoringEntries.filter(entry => entry.review?.status === "follow_up_required");
- const resolutions = new Map(item.followUpResolutions.map(item => [item.observationId, item]));
+ const resolutions = new Map((item.followUpResolutions ?? []).map(item => [item.observationId, item]));
  const unresolved = required.filter(entry => !resolutions.has(String(entry._id))).map(entry => `Monitoring observation ${entry._id ?? "unknown"} has manager-confirmed follow-up without a closeout resolution`);
  if (unresolved.length) return { eligible: false, reason: "Manager-confirmed follow-up must be resolved or have a documented manager-approved exception", unresolvedConcerns: unresolved };
  const exceptions = required.some(entry => resolutions.get(String(entry._id))?.disposition === "accepted_exception");
