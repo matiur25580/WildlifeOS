@@ -31,3 +31,10 @@ The current summary endpoint provides record counts, not scientific population e
 - Rescue cases retain manager-recorded follow-up resolutions for observations independently marked follow-up-required. Each resolution records whether the concern was resolved or accepted as a documented exception, with reviewer identity and rationale.
 - Proposal snapshots capture source case assessment, care entries, release decision, monitoring reviews and follow-up resolutions. Resubmission appends a new snapshot version; prior snapshots remain available.
 - Approval rechecks source eligibility and source version, then transactionally closes the source case and records closeout, event and audit state. MongoDB replica-set or sharded deployment is required for transactions.
+
+
+## Restoration outcome verification (M14)
+- `RestorationOutcomeReview` stores one organization-scoped review per completed habitat restoration item, including a point-in-time source snapshot, separate arithmetic target/actual indicators, safe evidence-reference metadata and decision state.
+- `RestorationOutcomeReviewEvent` stores ordered, append-only proposal, resubmission and decision events. Each mutation also appends the standard organization-scoped audit event.
+- Reviewers must be independent of the proposer, original source creator and assigned field member. Approval rechecks source version and snapshot and uses optimistic version comparison.
+- Evidence references are opaque identifiers only. No file upload, remote fetch, ecological scoring or scientific certification is implemented.
