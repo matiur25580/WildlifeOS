@@ -1,9 +1,9 @@
 name: CI
 on:
   push:
-    branches: [main, docs/m13-wildlifeos-scope]
+    branches: [main, docs/m13-wildlifeos-scope, docs/m14-restoration-outcome-verification-scope]
   pull_request:
-    branches: [main, docs/m13-wildlifeos-scope]
+    branches: [main, docs/m13-wildlifeos-scope, docs/m14-restoration-outcome-verification-scope]
   workflow_dispatch:
 permissions:
   contents: read

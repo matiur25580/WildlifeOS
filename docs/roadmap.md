@@ -53,13 +53,21 @@
 - [x] Bounded oldest-first follow-up queue with reviewer rationale
 - [x] Oversight metrics, follow-up queue and deterministic calculation tests
 
-## M13 — Rescue case outcome & rehabilitation closeout review (implementation branch)
+## M13 — Rescue case outcome & rehabilitation closeout review (merged)
 - [x] Eligibility gates link care history, release decision and independently reviewed post-release observations
 - [x] Manager-recorded follow-up resolution or documented exception before closeout
 - [x] One tenant-scoped proposal per case, immutable versioned snapshots and append-only decision history
 - [x] Independent approve/return decision, optimistic concurrency and transaction-bound case closure/audit
 - [x] Closeout register and reviewer workspace with policy tests and API documentation
-- [ ] Exact-head CI, MongoDB-backed integration, cross-tenant adversarial and multi-user browser validation
+- [ ] MongoDB-backed integration, cross-tenant adversarial and multi-user browser validation
+
+## M14 — Habitat restoration outcome verification & evidence review (scope)
+- [ ] Tenant-scoped outcome review proposals linked to completed restoration interventions
+- [ ] Immutable source snapshots for planned targets, measured outcomes, field notes and evidence-reference metadata
+- [ ] Deterministic completeness and target-attainment indicators; no ecological impact or biodiversity claims
+- [ ] Independent conservation-manager approval or return-for-correction
+- [ ] Stale-version protection, append-only review events and audit records
+- [ ] Bounded register/detail APIs, React review workspace, policy tests and API/security documentation
 
 ## Future milestones
 Geospatial boundary drawing, offline-first sync, partner exchange, population estimation, trend models, automated alert delivery, immutable audit retention and external biodiversity integrations remain future work.
