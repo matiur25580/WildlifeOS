@@ -89,17 +89,17 @@ rescueCloseoutsRouter.get("/", asyncHandler(async (req, res) => {
  res.json({ data: items, pagination: { page: query.page, limit: query.limit, total, pages: Math.ceil(total / query.limit) } });
 }));
 rescueCloseoutsRouter.get("/:id", asyncHandler(async (req, res) => {
- if (!oid(req.params.id)) return fail(res, 400, "Invalid closeout id");
+ if (!oid(String(req.params.id))) return fail(res, 400, "Invalid closeout id");
  const [item, events] = await Promise.all([
-  RescueCaseCloseout.findOne({ _id: req.params.id, organizationId: orgId(req) }).lean(),
-  CloseoutEvent.find({ closeoutId: req.params.id, organizationId: orgId(req) }).sort({ sequence: 1 }).limit(100).lean()
+  RescueCaseCloseout.findOne({ _id: String(req.params.id), organizationId: orgId(req) }).lean(),
+  CloseoutEvent.find({ closeoutId: String(req.params.id), organizationId: orgId(req) }).sort({ sequence: 1 }).limit(100).lean()
  ]);
  if (!item) return fail(res, 404, "Rescue closeout not found");
  res.json({ data: item, events });
 }));
 rescueCloseoutsRouter.post("/cases/:caseId/follow-up-resolutions", asyncHandler(async (req, res) => {
  if (!managers.includes(req.auth!.role)) return fail(res, 403, "Only conservation managers can resolve or accept follow-up exceptions");
- if (!oid(req.params.caseId)) return fail(res, 400, "Invalid rescue case id");
+ if (!oid(String(req.params.caseId))) return fail(res, 400, "Invalid rescue case id");
  const p = z.object({ observationId: z.string().refine(oid), disposition: z.enum(["resolved", "accepted_exception"]), rationale: z.string().trim().min(20).max(2000) }).strict().safeParse(req.body);
  if (!p.success) return res.status(400).json({ error: { message: "A valid observation, disposition and reasoned note are required", issues: p.error.flatten(), status: 400 } });
  const session = await mongoose.startSession();
@@ -107,7 +107,7 @@ rescueCloseoutsRouter.post("/cases/:caseId/follow-up-resolutions", asyncHandler(
   let updated: any;
   await session.withTransaction(async () => {
    updated = await RescueCase.findOneAndUpdate({
-    _id: req.params.caseId, organizationId: orgId(req), status: "released",
+    _id: String(req.params.caseId), organizationId: orgId(req), status: "released",
     monitoringEntries: { $elemMatch: { _id: p.data.observationId, "review.status": "follow_up_required" } },
     "followUpResolutions.observationId": { $ne: p.data.observationId }
    }, { $push: { followUpResolutions: { observationId: p.data.observationId, disposition: p.data.disposition, rationale: p.data.rationale, reviewerId: userId(req), reviewedAt: new Date() } }, $inc: { __v: 1 } }, { new: true, runValidators: true, session });
@@ -120,10 +120,10 @@ rescueCloseoutsRouter.post("/cases/:caseId/follow-up-resolutions", asyncHandler(
 }));
 rescueCloseoutsRouter.post("/cases/:caseId/proposals", asyncHandler(async (req, res) => {
  if (!proposalRoles.includes(req.auth!.role)) return fail(res, 403, "Insufficient permission to propose rescue closeout");
- if (!oid(req.params.caseId)) return fail(res, 400, "Invalid rescue case id");
+ if (!oid(String(req.params.caseId))) return fail(res, 400, "Invalid rescue case id");
  const parsed = proposalInput.safeParse(req.body);
  if (!parsed.success) return res.status(400).json({ error: { message: "Invalid closeout proposal", issues: parsed.error.flatten(), status: 400 } });
- const item: any = await RescueCase.findOne({ _id: req.params.caseId, organizationId: orgId(req) }).lean();
+ const item: any = await RescueCase.findOne({ _id: String(req.params.caseId), organizationId: orgId(req) }).lean();
  if (!item) return fail(res, 404, "Rescue case not found");
  if (!managers.includes(req.auth!.role) && String(item.assignedToUserId ?? item.createdBy) !== String(req.auth!.sub)) return fail(res, 403, "Only the assigned case owner or a conservation manager can propose closeout");
  const check = eligibility(item); if (!check.eligible) return fail(res, 409, check.reason ?? "Case is not eligible for closeout");
@@ -148,10 +148,10 @@ rescueCloseoutsRouter.post("/cases/:caseId/proposals", asyncHandler(async (req, 
  } finally { await session.endSession(); }
 }));
 rescueCloseoutsRouter.patch("/:id/resubmit", asyncHandler(async (req, res) => {
- if (!oid(req.params.id)) return fail(res, 400, "Invalid closeout id");
+ if (!oid(String(req.params.id))) return fail(res, 400, "Invalid closeout id");
  const parsed = z.object({ closedAt: z.string().datetime(), careSummary: z.string().trim().min(20).max(3000), unresolvedConcerns: z.string().trim().max(3000).default(""), evidenceReferences: z.array(z.string().trim().max(520)).max(20).default([]), expectedVersion: z.number().int().min(1) }).strict().superRefine((value, ctx) => { value.evidenceReferences.forEach((ref, index) => { if (!isSafeRescueEvidenceReference(ref)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["evidenceReferences", index], message: "Evidence references must use safe vault://, s3:// or gs:// pointers" }); }); }).safeParse(req.body);
  if (!parsed.success) return res.status(400).json({ error: { message: "Invalid closeout resubmission", issues: parsed.error.flatten(), status: 400 } });
- const existing: any = await RescueCaseCloseout.findOne({ _id: req.params.id, organizationId: orgId(req) }).lean();
+ const existing: any = await RescueCaseCloseout.findOne({ _id: String(req.params.id), organizationId: orgId(req) }).lean();
  if (!existing) return fail(res, 404, "Rescue closeout not found");
  if (existing.status !== "returned_for_follow_up" || existing.version !== parsed.data.expectedVersion) return fail(res, 409, "Closeout is not awaiting resubmission or has changed");
  if (String(existing.proposerId) !== String(req.auth!.sub) && !managers.includes(req.auth!.role)) return fail(res, 403, "Only the original proposer or a conservation manager can resubmit");
@@ -176,10 +176,10 @@ rescueCloseoutsRouter.patch("/:id/resubmit", asyncHandler(async (req, res) => {
 }));
 rescueCloseoutsRouter.patch("/:id/decision", asyncHandler(async (req, res) => {
  if (!managers.includes(req.auth!.role)) return fail(res, 403, "Only conservation managers can decide rescue closeout");
- if (!oid(req.params.id)) return fail(res, 400, "Invalid closeout id");
+ if (!oid(String(req.params.id))) return fail(res, 400, "Invalid closeout id");
  const p = z.object({ decision: z.enum(["approved", "returned_for_follow_up"]), rationale: z.string().trim().min(20).max(2000), expectedVersion: z.number().int().min(1) }).strict().safeParse(req.body);
  if (!p.success) return res.status(400).json({ error: { message: "Decision, rationale and expected version are required", issues: p.error.flatten(), status: 400 } });
- const existing: any = await RescueCaseCloseout.findOne({ _id: req.params.id, organizationId: orgId(req) }).lean();
+ const existing: any = await RescueCaseCloseout.findOne({ _id: String(req.params.id), organizationId: orgId(req) }).lean();
  if (!existing) return fail(res, 404, "Rescue closeout not found");
  if (existing.status !== "proposed" || existing.version !== p.data.expectedVersion) return fail(res, 409, "Closeout state changed; refresh before deciding");
  if (!canReviewRescueCloseout({ proposerId: String(existing.proposerId), caseCreatorId: String(existing.caseCreatorId), caseOwnerId: existing.caseOwnerId ? String(existing.caseOwnerId) : null, reviewerId: String(req.auth!.sub) })) return fail(res, 403, "Closeout reviewer must be independent of proposer, case creator and assigned owner");
