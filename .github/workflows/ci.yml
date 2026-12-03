@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main]
+    branches: [main, docs/m13-wildlifeos-scope]
   pull_request:
     branches: [main]
   workflow_dispatch:
