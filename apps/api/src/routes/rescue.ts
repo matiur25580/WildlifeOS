@@ -5,6 +5,7 @@ import { asyncHandler } from "../middleware/async-handler.js";
 import { authenticate } from "../middleware/authenticate.js";
 import { AuditEvent } from "../models/audit-event.js";
 import { Membership } from "../models/membership.js";
+import { canReviewMonitoringEntry } from "../monitoring-review.js";
 
 const caseSchema = new Schema({
   organizationId: { type: Schema.Types.ObjectId, required: true, index: true },
@@ -152,7 +153,7 @@ rescueRouter.patch("/:id/monitoring/:entryId/review", asyncHandler(async (req, r
   const entry = item.monitoringEntries.id(req.params.entryId);
   if (!entry) return fail(res, 404, "Post-release monitoring entry not found");
   if (String(entry.recordedBy) === String(req.auth!.sub)) return fail(res, 403, "Monitoring reviewers must be independent of the field observer");
-  if (entry.review?.status) return fail(res, 409, "This monitoring entry has already been reviewed");
+  if (!canReviewMonitoringEntry({ recordedBy: String(entry.recordedBy), reviewerId: String(req.auth!.sub), existingDecision: entry.review?.status })) return fail(res, 409, "This monitoring entry has already been reviewed");
   const reviewedAt = new Date();
   const updated = await RescueCase.findOneAndUpdate(
     { _id: item._id, organizationId: req.auth!.org, status: "released", monitoringEntries: { $elemMatch: { _id: req.params.entryId, recordedBy: { $ne: req.auth!.sub }, "review.status": { $exists: false } } } },
