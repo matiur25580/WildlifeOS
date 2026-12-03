@@ -20,7 +20,8 @@ const closeoutSchema = new Schema({
  followUpCompletionState: { type: String, enum: ["complete", "manager_exception", "not_applicable"], required: true },
  unresolvedConcerns: { type: String, default: "", maxlength: 3000 },
  evidenceReferences: { type: [String], default: [] },
- snapshot: { type: Schema.Types.Mixed, required: true, immutable: true },
+ snapshot: { type: Schema.Types.Mixed, required: true },
+ snapshotHistory: [{ version: { type: Number, required: true }, snapshot: { type: Schema.Types.Mixed, required: true }, createdAt: { type: Date, required: true } }],
  status: { type: String, enum: ["proposed", "returned_for_follow_up", "approved"], default: "proposed", index: true },
  version: { type: Number, required: true, default: 1 },
  reviewerId: { type: Schema.Types.ObjectId, default: null },
@@ -135,7 +136,7 @@ rescueCloseoutsRouter.post("/cases/:caseId/proposals", asyncHandler(async (req, 
     caseCreatorId: item.createdBy, caseOwnerId: item.assignedToUserId ?? null, outcome: item.status,
     closedAt: new Date(parsed.data.closedAt), careSummary: parsed.data.careSummary, followUpCompletionState: check.followUpCompletionState,
     unresolvedConcerns: parsed.data.unresolvedConcerns, evidenceReferences: parsed.data.evidenceReferences,
-    snapshot: snapshotCase(item), status: "proposed", version: 1, updatedAt: new Date()
+    snapshot: snapshotCase(item), snapshotHistory: [{ version: 1, snapshot: snapshotCase(item), createdAt: new Date() }], status: "proposed", version: 1, updatedAt: new Date()
    }], { session });
    await CloseoutEvent.create([{ organizationId: orgId(req), closeoutId: closeout._id, sequence: 1, action: "proposed", actorId: userId(req), rationale: parsed.data.careSummary, occurredAt: new Date() }], { session });
    await audit(req, "wildlife_rescue_closeout.proposed", String(closeout._id), { caseId: String(item._id), caseReference: item.reference, followUpCompletionState: check.followUpCompletionState }, session);
@@ -148,7 +149,7 @@ rescueCloseoutsRouter.post("/cases/:caseId/proposals", asyncHandler(async (req, 
 }));
 rescueCloseoutsRouter.patch("/:id/resubmit", asyncHandler(async (req, res) => {
  if (!oid(req.params.id)) return fail(res, 400, "Invalid closeout id");
- const parsed = proposalInput.extend({ expectedVersion: z.number().int().min(1) }).strict().safeParse(req.body);
+ const parsed = z.object({ closedAt: z.string().datetime(), careSummary: z.string().trim().min(20).max(3000), unresolvedConcerns: z.string().trim().max(3000).default(""), evidenceReferences: z.array(z.string().trim().max(520)).max(20).default([]), expectedVersion: z.number().int().min(1) }).strict().superRefine((value, ctx) => { value.evidenceReferences.forEach((ref, index) => { if (!isSafeRescueEvidenceReference(ref)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["evidenceReferences", index], message: "Evidence references must use safe vault://, s3:// or gs:// pointers" }); }); }).safeParse(req.body);
  if (!parsed.success) return res.status(400).json({ error: { message: "Invalid closeout resubmission", issues: parsed.error.flatten(), status: 400 } });
  const existing: any = await RescueCaseCloseout.findOne({ _id: req.params.id, organizationId: orgId(req) }).lean();
  if (!existing) return fail(res, 404, "Rescue closeout not found");
