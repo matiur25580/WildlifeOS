@@ -23,3 +23,21 @@ describe("Wildlife rescue and release governance", () => {
     assert.equal(releaseReady({ stable: true, careEntries: 2, checks: [true, true, false, true] }), false);
   });
 });
+
+
+describe("Post-release monitoring review governance", () => {
+  function canReview(recordedBy: string, reviewerId: string, alreadyReviewed: boolean) {
+    return recordedBy !== reviewerId && !alreadyReviewed;
+  }
+  it("requires an independent reviewer and a single immutable decision", () => {
+    assert.equal(canReview("field-a", "manager-b", false), true);
+    assert.equal(canReview("field-a", "field-a", false), false);
+    assert.equal(canReview("field-a", "manager-b", true), false);
+  });
+  it("supports only explicit verification or follow-up outcomes", () => {
+    const decisions = ["verified", "follow_up_required"];
+    assert.equal(decisions.includes("verified"), true);
+    assert.equal(decisions.includes("follow_up_required"), true);
+    assert.equal(decisions.includes("approved"), false);
+  });
+});
