@@ -24,7 +24,8 @@ async function call<T>(path: string, token: string, init: RequestInit = {}): Pro
 }
 
 export function MonitoringReviewWorkspace({ token, role }: { token: string; role: string }) {
-  const [cases, setCases] = useState<RescueCase[]>([]);\n  const [oversight, setOversight] = useState<Oversight|null>(null);
+  const [cases, setCases] = useState<RescueCase[]>([]);
+  const [oversight, setOversight] = useState<Oversight|null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
