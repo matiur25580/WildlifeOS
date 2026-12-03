@@ -3,6 +3,7 @@ import { ConservationWorkspace } from "./ConservationWorkspace.js";
 import { ProjectWorkspace } from "./ProjectWorkspace.js";
 import { RescueReleaseWorkspace } from "./RescueReleaseWorkspace.js";
 import { MonitoringReviewWorkspace } from "./MonitoringReviewWorkspace.js";
+import { RescueCloseoutWorkspace } from "./RescueCloseoutWorkspace.js";
 import { Activity, ArrowUpRight, Leaf, LogOut, MapPinned, Plus, Search, ShieldCheck, Trees } from "lucide-react";
 
 const API = import.meta.env.VITE_API_URL ?? "http://localhost:4000/api/v1";
@@ -91,6 +92,7 @@ export default function App() {
     <ProjectWorkspace token={session.accessToken} />
     <RescueReleaseWorkspace token={session.accessToken} />
     <MonitoringReviewWorkspace token={session.accessToken} role={session.membership.role} />
+    <RescueCloseoutWorkspace token={session.accessToken} role={session.membership.role} userId={session.user.id} />
     <footer className="foot"><span>WILDLIFEOS · CONSERVATION OPERATIONS</span><span>Tenant-isolated organization data</span></footer>
   </div></section></main>;
 }

@@ -24,3 +24,10 @@ Species scientific names, habitat codes, patrol references and incident referenc
 
 ## Operational limitations
 The current summary endpoint provides record counts, not scientific population estimates or predictive models. Checkpoint coordinates are recorded as field data; route mapping, offline sync, immutable/WORM audit storage, partner exchange, alert delivery and external biodiversity APIs remain future work. Production operation still needs TLS, backups, monitoring, secret management, retention policies and an independent security review.
+
+## Rescue case closeout (M13)
+- `WildlifeRescueCaseCloseout` stores one tenant-scoped closeout proposal per rescue case, with the outcome, care summary, follow-up disposition, safe evidence pointers, reviewer decision and current snapshot.
+- `WildlifeRescueCaseCloseoutEvent` stores ordered, append-only proposal, resubmission, approval and return events.
+- Rescue cases retain manager-recorded follow-up resolutions for observations independently marked follow-up-required. Each resolution records whether the concern was resolved or accepted as a documented exception, with reviewer identity and rationale.
+- Proposal snapshots capture source case assessment, care entries, release decision, monitoring reviews and follow-up resolutions. Resubmission appends a new snapshot version; prior snapshots remain available.
+- Approval rechecks source eligibility and source version, then transactionally closes the source case and records closeout, event and audit state. MongoDB replica-set or sharded deployment is required for transactions.

@@ -26,12 +26,13 @@ const caseSchema = new Schema({
   releaseReview: { veterinaryClearance: Boolean, independentFeeding: Boolean, normalMobility: Boolean, threatAssessmentComplete: Boolean, decision: { type: String, enum: ["approved", "rejected"] }, reviewerId: Schema.Types.ObjectId, reviewedAt: Date, notes: { type: String, maxlength: 2000 }, releaseSite: { type: String, maxlength: 300 }, releasedAt: Date },
   monitoringEntries: [{ observedAt: { type: Date, required: true }, outcome: { type: String, enum: ["healthy", "needs_follow_up", "unobserved", "deceased"], required: true }, locationNote: { type: String, maxlength: 500 }, notes: { type: String, required: true, maxlength: 2000 }, recordedBy: { type: Schema.Types.ObjectId, required: true }, review: { status: { type: String, enum: ["verified", "follow_up_required"] }, reviewerId: Schema.Types.ObjectId, reviewedAt: Date, notes: { type: String, maxlength: 2000 } } }],
   history: [{ fromStatus: String, toStatus: { type: String, required: true }, actorId: { type: Schema.Types.ObjectId, required: true }, notes: { type: String, maxlength: 2000 }, at: { type: Date, default: Date.now } }],
+  followUpResolutions: [{ observationId: { type: Schema.Types.ObjectId, required: true }, disposition: { type: String, enum: ["resolved", "accepted_exception"], required: true }, rationale: { type: String, required: true, maxlength: 2000 }, reviewerId: { type: Schema.Types.ObjectId, required: true }, reviewedAt: { type: Date, required: true, default: Date.now } }],
   createdBy: { type: Schema.Types.ObjectId, required: true }
 }, { timestamps: true });
 caseSchema.index({ organizationId: 1, reference: 1 }, { unique: true });
 caseSchema.index({ organizationId: 1, status: 1, reportedAt: -1 });
 caseSchema.index({ organizationId: 1, speciesId: 1, reportedAt: -1 });
-const RescueCase = mongoose.models.WildlifeRescueCase ?? mongoose.model("WildlifeRescueCase", caseSchema);
+export const RescueCase = mongoose.models.WildlifeRescueCase ?? mongoose.model("WildlifeRescueCase", caseSchema);
 
 export const rescueRouter = Router();
 rescueRouter.use(authenticate);

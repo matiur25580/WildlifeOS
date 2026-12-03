@@ -47,14 +47,19 @@
 - [x] Observer/reviewer separation, one-time decisions, tenant scoping and audit events
 - [x] Monitoring review workspace and lifecycle tests
 
+## M12 — Post-release follow-up oversight
+- [x] Tenant-scoped released-case monitoring aggregation
+- [x] Review coverage, pending reviews, field-recorded outcomes and manager-confirmed follow-up counts
+- [x] Bounded oldest-first follow-up queue with reviewer rationale
+- [x] Oversight metrics, follow-up queue and deterministic calculation tests
+
+## M13 — Rescue case outcome & rehabilitation closeout review (implementation branch)
+- [x] Eligibility gates link care history, release decision and independently reviewed post-release observations
+- [x] Manager-recorded follow-up resolution or documented exception before closeout
+- [x] One tenant-scoped proposal per case, immutable versioned snapshots and append-only decision history
+- [x] Independent approve/return decision, optimistic concurrency and transaction-bound case closure/audit
+- [x] Closeout register and reviewer workspace with policy tests and API documentation
+- [ ] Exact-head CI, MongoDB-backed integration, cross-tenant adversarial and multi-user browser validation
+
 ## Future milestones
 Geospatial boundary drawing, offline-first sync, partner exchange, population estimation, trend models, automated alert delivery, immutable audit retention and external biodiversity integrations remain future work.
-
-
-## M12 — Post-release follow-up oversight
-- [x] Add tenant-scoped released-case monitoring aggregation
-- [x] Report review coverage, pending reviews, field-recorded outcomes and manager-confirmed follow-up counts
-- [x] Provide a bounded oldest-first follow-up queue with reviewer rationale
-- [x] Add oversight metrics and follow-up queue to the monitoring review workspace
-- [x] Add deterministic calculation tests and milestone documentation
-- [ ] Complete exact-head CI and review
