@@ -49,3 +49,12 @@
 
 ## Future milestones
 Geospatial boundary drawing, offline-first sync, partner exchange, population estimation, trend models, automated alert delivery, immutable audit retention and external biodiversity integrations remain future work.
+
+
+## M12 — Post-release follow-up oversight
+- [x] Add tenant-scoped released-case monitoring aggregation
+- [x] Report review coverage, pending reviews, field-recorded outcomes and manager-confirmed follow-up counts
+- [x] Provide a bounded oldest-first follow-up queue with reviewer rationale
+- [x] Add oversight metrics and follow-up queue to the monitoring review workspace
+- [x] Add deterministic calculation tests and milestone documentation
+- [ ] Complete exact-head CI and review

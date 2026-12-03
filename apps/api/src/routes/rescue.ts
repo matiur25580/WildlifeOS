@@ -6,6 +6,7 @@ import { authenticate } from "../middleware/authenticate.js";
 import { AuditEvent } from "../models/audit-event.js";
 import { Membership } from "../models/membership.js";
 import { canReviewMonitoringEntry } from "../monitoring-review.js";
+import { summarizePostReleaseMonitoring } from "../post-release-oversight.js";
 
 const caseSchema = new Schema({
   organizationId: { type: Schema.Types.ObjectId, required: true, index: true },
@@ -56,6 +57,39 @@ async function transition(req: any, item: any, status: string, notes: string) {
   await item.save();
   await audit(req, "wildlife_rescue_case.status_changed", String(item._id), { fromStatus, toStatus: status });
 }
+
+rescueRouter.get("/monitoring-oversight", asyncHandler(async (req, res) => {
+  if (!readers.includes(req.auth!.role)) return fail(res, 403, "Insufficient permission");
+  const organizationId = new mongoose.Types.ObjectId(req.auth!.org);
+  const match = { organizationId, status: "released" };
+  const [releasedCases, grouped, followUpQueue] = await Promise.all([
+    RescueCase.countDocuments(match),
+    RescueCase.aggregate([
+      { $match: match },
+      { $unwind: "$monitoringEntries" },
+      { $group: { _id: null, observations: { $sum: 1 },
+        pendingReview: { $sum: { $cond: [{ $eq: [{ $ifNull: ["$monitoringEntries.review.status", null] }, null] }, 1, 0] } },
+        verified: { $sum: { $cond: [{ $eq: ["$monitoringEntries.review.status", "verified"] }, 1, 0] } },
+        followUpRequired: { $sum: { $cond: [{ $eq: ["$monitoringEntries.review.status", "follow_up_required"] }, 1, 0] } },
+        healthy: { $sum: { $cond: [{ $eq: ["$monitoringEntries.outcome", "healthy"] }, 1, 0] } },
+        needsFollowUp: { $sum: { $cond: [{ $eq: ["$monitoringEntries.outcome", "needs_follow_up"] }, 1, 0] } },
+        unobserved: { $sum: { $cond: [{ $eq: ["$monitoringEntries.outcome", "unobserved"] }, 1, 0] } },
+        deceased: { $sum: { $cond: [{ $eq: ["$monitoringEntries.outcome", "deceased"] }, 1, 0] } }
+      } }
+    ]),
+    RescueCase.aggregate([
+      { $match: match },
+      { $unwind: "$monitoringEntries" },
+      { $match: { "monitoringEntries.review.status": "follow_up_required" } },
+      { $project: { _id: 0, caseId: "$_id", reference: 1, speciesId: 1, observationId: "$monitoringEntries._id", observedAt: "$monitoringEntries.observedAt", outcome: "$monitoringEntries.outcome", notes: "$monitoringEntries.notes", reviewerNotes: "$monitoringEntries.review.notes" } },
+      { $sort: { observedAt: 1, caseId: 1 } },
+      { $limit: 50 }
+    ])
+  ]);
+  const counts = grouped[0] ?? {};
+  res.json({ data: { asOf: new Date().toISOString(), metrics: summarizePostReleaseMonitoring({ releasedCases, observations: counts.observations ?? 0, pendingReview: counts.pendingReview ?? 0, verified: counts.verified ?? 0, followUpRequired: counts.followUpRequired ?? 0, healthy: counts.healthy ?? 0, needsFollowUp: counts.needsFollowUp ?? 0, unobserved: counts.unobserved ?? 0, deceased: counts.deceased ?? 0 }), followUpQueue } });
+}));
+
 rescueRouter.get("/", asyncHandler(async (req, res) => {
   if (!readers.includes(req.auth!.role)) return fail(res, 403, "Insufficient permission");
   const page = Math.max(1, Number(req.query.page) || 1), limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));
