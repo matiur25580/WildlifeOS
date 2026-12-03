@@ -22,7 +22,7 @@ export function evaluateRestorationOutcome(source: RestorationOutcomeSource) {
   const hasArea = source.actualAreaHectares !== undefined && source.actualAreaHectares !== null;
   const hasPlants = source.actualPlants !== undefined && source.actualPlants !== null;
   if (!hasArea && !hasPlants) return { eligible: false, reason: "At least one measured outcome is required" };
-  if ((hasArea && (!Number.isFinite(source.actualAreaHectares) || Number(source.actualAreaHectares) < 0)) || (hasPlants && (!Number.isInteger(source.actualPlants) || Number(source.actualPlants) < 0))) {
+  if ((hasArea && (!Number.isFinite(Number(source.actualAreaHectares)) || Number(source.actualAreaHectares) < 0)) || (hasPlants && (!Number.isInteger(Number(source.actualPlants)) || Number(source.actualPlants) < 0))) {
     return { eligible: false, reason: "Recorded outcome measurements are invalid" };
   }
   return { eligible: true, metrics: { area: metric(source.targetAreaHectares, source.actualAreaHectares), plants: metric(source.targetPlants, source.actualPlants) } };
