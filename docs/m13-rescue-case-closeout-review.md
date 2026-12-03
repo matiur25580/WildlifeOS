@@ -41,3 +41,6 @@ Evidence references accept only opaque `vault://`, `s3://` and `gs://` pointers;
 - Snapshot history is appended on each resubmission; original snapshots are retained.
 - MongoDB transactions require a replica-set or sharded deployment.
 - Unit policy tests cover eligibility, follow-up resolution/exception, independent review and evidence-reference validation. MongoDB-backed API integration, adversarial cross-tenant and multi-user browser tests remain required before production use.
+
+## CI and release gate
+The repository CI workflow also targets pull requests whose base is `docs/m13-wildlifeos-scope`, so this stacked implementation receives the same typecheck, API policy tests and production build validation as a main-targeted pull request. A green workflow is necessary but does not replace the outstanding MongoDB-backed integration, adversarial tenant-isolation and multi-user browser tests.
