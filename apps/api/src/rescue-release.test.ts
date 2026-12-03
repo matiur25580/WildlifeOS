@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { canReviewMonitoringEntry, isMonitoringReviewDecision } from "./monitoring-review.js";
 
 const allowed: Record<string, string[]> = {
   reported: ["assessed"], assessed: ["in_care"], in_care: ["pending_release_review"],
@@ -26,18 +27,14 @@ describe("Wildlife rescue and release governance", () => {
 
 
 describe("Post-release monitoring review governance", () => {
-  function canReview(recordedBy: string, reviewerId: string, alreadyReviewed: boolean) {
-    return recordedBy !== reviewerId && !alreadyReviewed;
-  }
   it("requires an independent reviewer and a single immutable decision", () => {
-    assert.equal(canReview("field-a", "manager-b", false), true);
-    assert.equal(canReview("field-a", "field-a", false), false);
-    assert.equal(canReview("field-a", "manager-b", true), false);
+    assert.equal(canReviewMonitoringEntry({ recordedBy: "field-a", reviewerId: "manager-b" }), true);
+    assert.equal(canReviewMonitoringEntry({ recordedBy: "field-a", reviewerId: "field-a" }), false);
+    assert.equal(canReviewMonitoringEntry({ recordedBy: "field-a", reviewerId: "manager-b", existingDecision: "verified" }), false);
   });
   it("supports only explicit verification or follow-up outcomes", () => {
-    const decisions = ["verified", "follow_up_required"];
-    assert.equal(decisions.includes("verified"), true);
-    assert.equal(decisions.includes("follow_up_required"), true);
-    assert.equal(decisions.includes("approved"), false);
+    assert.equal(isMonitoringReviewDecision("verified"), true);
+    assert.equal(isMonitoringReviewDecision("follow_up_required"), true);
+    assert.equal(isMonitoringReviewDecision("approved"), false);
   });
 });
