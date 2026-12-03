@@ -30,3 +30,44 @@ This is an operational case-management workflow, not veterinary diagnosis, wildl
 
 ## Local development
 Copy `.env.example` to `.env`, replace development secrets, start MongoDB with `docker compose up -d mongodb`, run `npm install`, then `npm run dev`. Run `npm run typecheck`, `npm test` and `npm run build` for validation.
+
+
+---
+
+## Product brief and intended users
+WildlifeOS supports conservation NGOs, protected-area managers, biodiversity researchers, ranger teams, wildlife rescue centers, rehabilitation staff and conservation program coordinators. It organizes protected areas, species/habitat records, field observations, patrols, incidents, conservation projects, restoration and wildlife rescue-to-release case management.
+
+## Enterprise capability map
+- Tenant-scoped protected-area, species and habitat registries.
+- Field observations, ranger patrol planning and environmental incident workflows.
+- Conservation project and habitat restoration records.
+- Wildlife rescue intake, assessment, append-only care timeline and case lifecycle.
+- Role-gated release authorization and dated post-release monitoring outcomes.
+- Audit history and organization-scoped access controls.
+
+## Architecture and quality
+React/TypeScript/Vite, Express/TypeScript and MongoDB/Mongoose with Zod validation, salted password hashing, expiring access tokens and rotating refresh sessions. Preserve authenticated tenant scope, role-gated decisions, immutable care/event history and explicit provenance for observations. Run typecheck, tests and build scripts; verify CI independently.
+
+## Wildlife welfare, privacy and data boundaries
+WildlifeOS is a case-management system, not veterinary diagnosis, wildlife handling instruction, legal permit management or regulatory approval. Readiness and monitoring records are user-entered and not independently verified. Avoid publishing sensitive species locations or ranger personal information; apply least privilege, retention controls and careful disclosure review. No animal telemetry, GPS collar integration, clinical decision support, upload pipeline or live agency integration is implied.
+
+## Illustrative dashboard gallery
+These 12 vertically arranged panels are **illustrative mockups** with fictional species, protected areas and case data. They are not captured production screens, verified wildlife observations or live tracking data.
+
+![WildlifeOS twelve illustrative dashboard screens](docs/assets/dashboard-gallery.svg)
+
+1. **Conservation operations overview** — Protected landscape status, active cases and field workload.
+2. **Protected area registry** — Conservation areas, boundaries and management metadata.
+3. **Species and biodiversity catalog** — Species records, conservation status and habitat association.
+4. **Habitat observation workspace** — Field observations, location references and review history.
+5. **Ranger patrol planning** — Patrol assignments, coverage plans and recorded activity.
+6. **Wildlife incident response** — Threat/incident reports, severity, response and resolution.
+7. **Conservation project portfolio** — Projects, objectives, milestones and accountable teams.
+8. **Habitat restoration monitoring** — Restoration activities, habitat indicators and observations.
+9. **Rescue intake and assessment** — Rescue intake, condition assessment and assigned field team.
+10. **Rehabilitation care timeline** — Care entries, treatment plan and rehabilitation progress.
+11. **Release readiness authorization** — Readiness checklist, independent review and release decision.
+12. **Post-release monitoring outcomes** — Dated observations, outcomes and follow-up monitoring.
+
+## Roadmap and production readiness
+The milestone sections above describe the delivered scope. Future candidates include secure field evidence storage, offline ranger workflows, verified biodiversity data sources, controlled partner integrations, privacy-aware geospatial access, observability, resilience testing and independent wildlife-welfare/security review. These are not claimed as implemented.
