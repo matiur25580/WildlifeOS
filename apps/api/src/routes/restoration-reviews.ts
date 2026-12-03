@@ -12,7 +12,7 @@ const reviewSchema = new Schema({
   restorationId: { type: Schema.Types.ObjectId, required: true, immutable: true },
   proposerId: { type: Schema.Types.ObjectId, required: true, immutable: true },
   sourceCreatorId: { type: Schema.Types.ObjectId, required: true, immutable: true },
-  sourceAssigneeId: { type: Schema.Types.ObjectId, default: null, immutable: true },
+  sourceAssigneeId: { type: Schema.Types.ObjectId, default: null },
   summary: { type: String, required: true, maxlength: 3000 },
   evidenceReferences: { type: [String], default: [] },
   sourceSnapshot: { type: Schema.Types.Mixed, required: true },
@@ -169,7 +169,7 @@ restorationReviewsRouter.patch("/:id/resubmit", asyncHandler(async (req, res) =>
       const snapshot = sourceSnapshot(source), nextVersion = existing.version + 1, now = new Date();
       updated = await RestorationOutcomeReview.findOneAndUpdate(
         { _id: existing._id, organizationId: org(req), status: "returned_for_correction", version: parsed.data.expectedVersion },
-        { $set: { summary: parsed.data.summary, evidenceReferences: parsed.data.evidenceReferences, sourceSnapshot: snapshot, metrics: eligibility.metrics, status: "proposed", reviewerId: null, reviewedAt: null, decisionRationale: "", updatedAt: now }, $push: { snapshotHistory: { version: nextVersion, snapshot, createdAt: now } }, $inc: { version: 1 } },
+        { $set: { summary: parsed.data.summary, evidenceReferences: parsed.data.evidenceReferences, sourceSnapshot: snapshot, sourceAssigneeId: source.assignedToUserId ?? null, metrics: eligibility.metrics, status: "proposed", reviewerId: null, reviewedAt: null, decisionRationale: "", updatedAt: now }, $push: { snapshotHistory: { version: nextVersion, snapshot, createdAt: now } }, $inc: { version: 1 } },
         { new: true, runValidators: true, session }
       );
       if (!updated) throw Object.assign(new Error("Review changed; refresh and retry"), { status: 409 });
