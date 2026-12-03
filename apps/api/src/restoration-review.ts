@@ -17,7 +17,7 @@ function metric(target?: number | null, actual?: number | null): MetricReview {
   if (actual === undefined || actual === null) return { state: "not_supplied", target, actual: null, attainmentPercent: null, aboveTarget: false };
   return { state: "measured", target, actual, attainmentPercent: target > 0 ? Math.round((actual / target) * 10000) / 100 : null, aboveTarget: actual > target };
 }
-export function evaluateRestorationOutcome(source: RestorationOutcomeSource) {
+export function evaluateRestorationOutcome(source: RestorationOutcomeSource): { eligible: false; reason: string } | { eligible: true; metrics: { area: MetricReview; plants: MetricReview } } {
   if (source.status !== "completed") return { eligible: false, reason: "Only completed restoration work can be reviewed" };
   const hasArea = source.actualAreaHectares !== undefined && source.actualAreaHectares !== null;
   const hasPlants = source.actualPlants !== undefined && source.actualPlants !== null;
