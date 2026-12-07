@@ -27,7 +27,26 @@ describe("WildlifeOS API foundation", () => {
     assert.equal(body.version, "v1");
   });
 
-  it("rejects unauthenticated requests across every protected domain router", async () => {\n    const paths = [\n      "/api/v1/protected-areas",\n      "/api/v1/conservation/species",\n      "/api/v1/conservation/habitats",\n      "/api/v1/conservation/observations",\n      "/api/v1/conservation/patrols",\n      "/api/v1/conservation/incidents",\n      "/api/v1/conservation/projects",\n      "/api/v1/conservation/rescue-cases",\n      "/api/v1/conservation/rescue-closeouts",\n      "/api/v1/conservation/restoration-reviews"\n    ];\n    for (const path of paths) {\n      const response = await fetch(`${baseUrl}${path}`);\n      assert.equal(response.status, 401, `expected ${path} to require authentication`);\n    }\n  });\n\n  it("returns a consistent JSON 404 for unknown routes", async () => {
+  it("rejects unauthenticated requests across every protected domain router", async () => {
+    const paths = [
+      "/api/v1/protected-areas",
+      "/api/v1/conservation/species",
+      "/api/v1/conservation/habitats",
+      "/api/v1/conservation/observations",
+      "/api/v1/conservation/patrols",
+      "/api/v1/conservation/incidents",
+      "/api/v1/conservation/projects",
+      "/api/v1/conservation/rescue-cases",
+      "/api/v1/conservation/rescue-closeouts",
+      "/api/v1/conservation/restoration-reviews"
+    ];
+    for (const path of paths) {
+      const response = await fetch(`${baseUrl}${path}`);
+      assert.equal(response.status, 401, `expected ${path} to require authentication`);
+    }
+  });
+
+  it("returns a consistent JSON 404 for unknown routes", async () => {
     const response = await fetch(`${baseUrl}/api/v1/unknown`);
     const body = await response.json() as { error: { status: number } };
     assert.equal(response.status, 404);
