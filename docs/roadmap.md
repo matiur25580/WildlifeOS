@@ -61,7 +61,7 @@
 - [x] Closeout register and reviewer workspace with policy tests and API documentation
 - [ ] MongoDB-backed integration, cross-tenant adversarial and multi-user browser validation
 
-## M14 — Habitat restoration outcome verification & evidence review (implementation PR)
+## M14 — Habitat restoration outcome verification & evidence review (merged)
 - [x] Tenant-scoped outcome proposals for completed restoration interventions
 - [x] Immutable source snapshots and safe evidence-reference metadata
 - [x] Deterministic separate target/actual area and plant-count indicators without ecological claims
