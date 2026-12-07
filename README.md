@@ -6,7 +6,7 @@ WildlifeOS gives conservation organizations an organization-scoped workspace for
 
 ## Milestone status
 - **M1–M13:** enterprise foundation, biodiversity and field operations, conservation projects and restoration, rescue-to-release governance, post-release review, follow-up oversight and rescue case closeout merged.
-- **M14:** habitat restoration outcome verification and evidence review (implementation PR).
+- **M14:** habitat restoration outcome verification and evidence review (merged).
 
 ## Technology
 React 18, TypeScript, Vite, Node.js 22, Express 4, MongoDB 7, Mongoose 8, Zod, salted scrypt, HMAC access tokens, hashed rotating refresh sessions, Helmet, explicit CORS, rate limiting and GitHub Actions.
@@ -46,6 +46,9 @@ WildlifeOS supports conservation NGOs, protected-area managers, biodiversity res
 
 ## Architecture and quality
 React/TypeScript/Vite, Express/TypeScript and MongoDB/Mongoose with Zod validation, salted password hashing, expiring access tokens and rotating refresh sessions. Preserve authenticated tenant scope, role-gated decisions, immutable care/event history and explicit provenance for observations. Run typecheck, tests and build scripts; verify CI independently.
+
+- [API v1 reference](docs/api-reference.md) — implemented routes, authorization boundaries, response conventions and integration limits.
+- [API security test matrix](docs/security-test-matrix.md) — existing automated evidence and prioritized cross-tenant/integration test gaps.
 
 ## Wildlife welfare, privacy and data boundaries
 WildlifeOS is a case-management system, not veterinary diagnosis, wildlife handling instruction, legal permit management or regulatory approval. Readiness and monitoring records are user-entered and not independently verified. Avoid publishing sensitive species locations or ranger personal information; apply least privilege, retention controls and careful disclosure review. No animal telemetry, GPS collar integration, clinical decision support, upload pipeline or live agency integration is implied.

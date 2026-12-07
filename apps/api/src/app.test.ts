@@ -27,6 +27,25 @@ describe("WildlifeOS API foundation", () => {
     assert.equal(body.version, "v1");
   });
 
+  it("rejects unauthenticated requests across every protected domain router", async () => {
+    const paths = [
+      "/api/v1/protected-areas",
+      "/api/v1/conservation/species",
+      "/api/v1/conservation/habitats",
+      "/api/v1/conservation/observations",
+      "/api/v1/conservation/patrols",
+      "/api/v1/conservation/incidents",
+      "/api/v1/conservation/projects",
+      "/api/v1/conservation/rescue-cases",
+      "/api/v1/conservation/rescue-closeouts",
+      "/api/v1/conservation/restoration-reviews"
+    ];
+    for (const path of paths) {
+      const response = await fetch(`${baseUrl}${path}`);
+      assert.equal(response.status, 401, `expected ${path} to require authentication`);
+    }
+  });
+
   it("returns a consistent JSON 404 for unknown routes", async () => {
     const response = await fetch(`${baseUrl}/api/v1/unknown`);
     const body = await response.json() as { error: { status: number } };
